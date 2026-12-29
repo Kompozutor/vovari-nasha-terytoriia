@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#170f20">
+<title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow"></div>
+<main class="shell">
+  <header><div class="eyebrow">НАША СПІЛЬНА ІСТОРІЯ</div><h1>ВОВАРІ <span>—</span><br>НАША ТЕРИТОРІЯ</h1><p class="sub">Два серця. Один простір. Наші правила.</p></header>
+  <section class="counter"><div class="small">РАЗОМ ВІД 21.11.2025</div><div id="days" class="days">—</div><div class="small">днів нашої історії</div></section>
+  <section id="auth" class="panel">
+    <h2>Вхід до нашого простору</h2>
+    <p>Увійдіть зі своєї пошти та пароля Supabase.</p>
+    <form id="login-form">
+      <label>Електронна пошта<input id="email" type="email" autocomplete="username" required></label>
+      <label>Пароль<input id="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Увійти</button>
+    </form>
+    <p id="auth-message" class="message" aria-live="polite"></p>
+  </section>
+  <section id="inside" class="panel hidden">
+    <div class="welcome"><div><div class="small">ТИ У НАШОМУ ПРОСТОРІ</div><h2 id="welcome-name">Привіт!</h2></div><button id="logout" class="secondary">Вийти</button></div>
+    <p id="space-status">Перевіряємо доступ до спільного простору…</p>
+    <div id="members" class="members"></div>
+    <div class="tiles">
+      <article><div class="tile-icon">♡</div><h3>Наш щоденник</h3><p>Місце для думок і спогадів.</p><span>Наступний етап</span></article>
+      <section class="panel diary-panel">
+  <h2>♡ Наш щоденник</h2>
+  <p>Тут Вов і Арі можуть залишати одне одному думки, спогади та слова кохання.</p>
+  <form id="diary-form">
+    <label>Назва запису
+      <input id="diary-title" type="text" placeholder="Наприклад, Моя думка про тебе" required>
+    </label>
+    <label>Твій запис
+      <textarea id="diary-content" placeholder="Напиши те, що хочеш зберегти..." required></textarea>
+    </label>
+    <button type="submit">Зберегти запис ❤️</button>
+  </form>
+  <div id="diary-message" class="message"></div>
+  <div id="diary-list"></div>
+</section>
+      <article><div class="tile-icon">✧</div><h3>Наші мрії</h3><p>Те, до чого йдемо разом.</p><span>Наступний етап</span></article>
+      <article><div class="tile-icon">✓</div><h3>Наші завдання</h3><p>Маленькі кроки до спільних планів.</p><span>Наступний етап</span></article>
+      <article><div class="tile-icon">★</div><h3>Наші ігри</h3><p>Граємо, сміємося, рахуємо бали.</p><span>Наступний етап</span></article>
+    </div>
+    <p class="note">Це перша підключена версія: вхід і перевірка спільного простору. Щоденник, мрії, завдання та ігри ще не активовані.</p>
+  </section>
+  <footer>Створено для Вова та Арі · <span id="year"></span></footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body></html>
