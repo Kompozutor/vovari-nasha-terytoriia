@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВОВАРІ — Спільна гра</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+body{margin:0;padding:20px;background:#171525;color:white;font-family:Arial,sans-serif;text-align:center}
+main{max-width:500px;margin:auto}
+.panel{background:#25213a;padding:20px;border-radius:18px;margin:18px 0}
+input,button{padding:13px;border:0;border-radius:10px;margin:6px;font-size:16px}
+input{width:85%;box-sizing:border-box}
+button{background:#a34c83;color:white;font-weight:bold;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:18px}
+.card{aspect-ratio:1;font-size:27px;background:#35436c}
+.card:disabled{opacity:1}
+.hidden{display:none}
+#message{min-height:35px}
+</style>
+</head>
+<body>
+<main>
+<h1>ВОВАРІ ❤️💙</h1>
+<h2>НАША СПІЛЬНА ГРА</h2>
+
+<section id="login" class="panel">
+<h3>Увійдіть у свій акаунт</h3>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Електронна пошта" required>
+<input id="password" type="password" placeholder="Пароль" required>
+<button type="submit">Увійти</button>
+</form>
+<p id="loginMessage"></p>
+</section>
+
+<section id="game" class="panel hidden">
+<p id="welcome"></p>
+<p id="turn">Хід: Вов</p>
+<p>Вов: <b id="vovScore">0</b> ❤️</p>
+<p>Арі: <b id="ariScore">0</b> 💙</p>
+<div id="board"></div>
+<p id="message">Знайдіть усі пари!</p>
+<button id="restart">Почати нову гру</button>
+<button id="logout">Вийти</button>
+</section>
+</main>
+
+<script>
+(async () => {
+const client = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_PUBLISHABLE_KEY
+);
+
+const VOV_ID = "5b04b7a6-0c46-4189-9cee-3f56f58663ad";
+const ARI_ID = "33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const ROOM = "VOVARI-LOVE-2025";
+
+const $ = id => document.getElementById(id);
+const symbols = ["❤️","⭐","💌","💙","🌹","🐻"];
+
+let player = "";
+let state = null;
+let busy = false;
+
+function newGame() {
+  return {
+    cards: [...symbols,...symbols].sort(() => Math.random()-0.5),
+    opened: [],
+    matched: [],
+    turn: "Вов",
+    scores: {Вов:0,Арі:0},
+    message: "Знайдіть усі однакові пари!"
+  };
+}
+
+function showMessage(message) {
+  $("message").textContent = message;
+}
+
+function render() {
+  if (!state) return;
+
+  $("turn").textContent = "Хід: " + state.turn;
+  $("vovScore").textContent = state.scores.Вов;
+  $("ariScore").textContent = state.scores.Арі;
+  showMessage(state.message);
+
+  const board = $("board");
+  board.innerHTML = "";
+
+  state.cards.forEach((symbol,index) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    const visible = state.opened.includes(index) ||
+                    state.matched.includes(index);
+
+    card.textContent = visible ? symbol : "❔";
+    card.disabled = visible || busy || player !== state.turn ||
+                    state.matched.length === state.cards.length;
+
+    card.onclick = () => flip(index);
+    board.appendChild(card);
+  });
+}
+
+async function save() {
+  const {error} = await client
+    .from("memory_game_rooms")
+    .upsert({
+      room_code: ROOM,
+      game_state: state,
+      updated_at: new Date().toISOString()
+    }, {onConflict:"room_code"});
+
+  if (error) {
+    showMessage("Помилка збереження: " + error.message);
+    return false;
+  }
+  return true;
+}
+
+async function load() {
+  const {data,error} = await client
+    .from("memory_game_rooms")
+    .select("game_state")
+    .eq("room_code",ROOM)
+    .maybeSingle();
+
+  if (error) {
+    showMessage("Помилка завантаження: " + error.message);
+    return;
+  }
+
+  if (data && data.game_state) {
+    state = data.game_state;
+  } else {
+    state = newGame();
+    await save();
+  }
+
+  render();
+}
+
+async function flip(index) {
+  if (busy || player !== state.turn ||
+      state.opened.length >= 2 ||
+      state.opened.includes(index) ||
+      state.matched.includes(index)) return;
+
+  state.opened.push(index);
+
+  if (state.opened.length === 1) {
+    state.message = "Обирай другу картку!";
+    render();
+    await save();
+    return;
+  }
+
+  busy = true;
+  render();
+
+  const [a,b] = state.opened;
+
+  if (state.cards[a] === state.cards[b]) {
+    state.matched.push(a,b);
+    state.opened = [];
+    state.scores[player]++;
+
+    state.message = "Є пара! Молодець, " + player + "! ❤️💙";
+
+    if (state.matched.length === state.cards.length) {
+      state.message = state.scores.Вов > state.scores.Арі
+        ? "Переміг Вов! ❤️"
+        : state.scores.Арі > state.scores.Вов
+        ? "Перемогла Арі! 💙"
+        : "Нічия! ❤️💙";
+    }
+
+    busy = false;
+    render();
+    await save();
+  } else {
+    state.message = "Не збіглися! Передаємо хід.";
+    render();
+    await save();
+
+    setTimeout(async () => {
+      state.opened = [];
+      state.turn = player === "Вов" ? "Арі" : "Вов";
+      state.message = "Тепер хід: " + state.turn;
+      busy = false;
+      render();
+      await save();
+    },1200);
+  }
+}
+
+async function enterGame() {
+  const {data:{session}} = await client.auth.getSession();
+
+  if (!session) {
+    $("login").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    return;
+  }
+
+  if (session.user.id === VOV_ID) player = "Вов";
+  else if (session.user.id === ARI_ID) player = "Арі";
+  else {
+    await client.auth.signOut();
+    $("loginMessage").textContent = "Цей акаунт не має доступу.";
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("welcome").textContent = "Вітаємо, " + player + "! ❤️💙";
+
+  await load();
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  $("loginMessage").textContent = "Входимо…";
+
+  const {error} = await client.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) {
+    $("loginMessage").textContent = "Помилка входу: " + error.message;
+    return;
+  }
+
+  $("loginMessage").textContent = "";
+  await enterGame();
+});
+
+$("logout").onclick = async () => {
+  await client.auth.signOut();
+  player = "";
+  state = null;
+  $("game").classList.add("hidden");
+  $("login").classList.remove("hidden");
+};
+
+$("restart").onclick = async () => {
+  if (!player) return;
+  state = newGame();
+  render();
+  await save();
+};
+
+client
+  .channel("vovari-shared-game")
+  .on("postgres_changes", {
+    event:"*",
+    schema:"public",
+    table:"memory_game_rooms",
+    filter:"room_code=eq." + ROOM
+  }, async () => {
+    if (!busy) await load();
+  })
+  .subscribe();
+
+await enterGame();
+
+})();
+</script>
+</body>
+</html>
