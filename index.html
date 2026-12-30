@@ -30,6 +30,115 @@
 <p>Вов і Арі — дві частини однієї історії.</p>
 </section>
 
+<section id="memory-game" style="margin:30px 0;padding:20px;background:#211d35;border:1px solid #68456f;border-radius:20px;color:white;text-align:center">
+  <h2>🃏 ЗНАЙДИ ПАРУ</h2>
+  <p>ВОВАРІ ❤️💙</p>
+  <p id="game-turn">Хід: Вов</p>
+  <p>Вов: <b id="vov-score">0</b> ❤️
+     Арі: <b id="ari-score">0</b> 💙</p>
+  <div id="memory-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px"></div>
+  <p id="game-message">Знайдіть усі однакові пари!</p>
+  <button onclick="startMemoryGame()" style="padding:12px 20px;border:0;border-radius:12px;background:#a34c83;color:white;font-weight:bold">
+    Почати спочатку
+  </button>
+</section>
+
+<script>
+const memorySymbols = ["❤️","⭐","💌","💙","🌹","🐻"];
+let memoryCards = [];
+let memoryOpened = [];
+let memoryMatched = [];
+let memoryTurn = "Вов";
+let memoryScores = {"Вов":0,"Арі":0};
+let memoryLocked = false;
+
+function startMemoryGame() {
+  memoryCards = [...memorySymbols,...memorySymbols]
+    .sort(() => Math.random() - 0.5);
+  memoryOpened = [];
+  memoryMatched = [];
+  memoryTurn = "Вов";
+  memoryScores = {"Вов":0,"Арі":0};
+  memoryLocked = false;
+  document.getElementById("game-message").textContent =
+    "Знайдіть усі однакові пари!";
+  drawMemoryGame();
+}
+
+function drawMemoryGame() {
+  document.getElementById("game-turn").textContent =
+    "Хід: " + memoryTurn;
+  document.getElementById("vov-score").textContent =
+    memoryScores["Вов"];
+  document.getElementById("ari-score").textContent =
+    memoryScores["Арі"];
+
+  const board = document.getElementById("memory-board");
+  board.innerHTML = "";
+
+  memoryCards.forEach((symbol,index) => {
+    const card = document.createElement("button");
+    card.textContent =
+      memoryMatched.includes(index) || memoryOpened.includes(index)
+        ? symbol : "❔";
+    card.style.cssText =
+      "aspect-ratio:1;border:0;border-radius:12px;background:" +
+      (memoryMatched.includes(index) ? "#285a48" : "#35436c") +
+      ";color:white;font-size:28px;cursor:pointer";
+    card.disabled =
+      memoryMatched.includes(index) ||
+      memoryOpened.includes(index) || memoryLocked;
+    card.onclick = () => flipMemoryCard(index);
+    board.appendChild(card);
+  });
+}
+
+function flipMemoryCard(index) {
+  if (memoryLocked || memoryOpened.length >= 2) return;
+
+  memoryOpened.push(index);
+  drawMemoryGame();
+
+  if (memoryOpened.length === 2) {
+    memoryLocked = true;
+    const [a,b] = memoryOpened;
+
+    if (memoryCards[a] === memoryCards[b]) {
+      memoryMatched.push(a,b);
+      memoryScores[memoryTurn]++;
+
+      document.getElementById("game-message").textContent =
+        "Є пара! Молодець, " + memoryTurn + "! ❤️";
+
+      memoryOpened = [];
+      memoryLocked = false;
+
+      if (memoryMatched.length === memoryCards.length) {
+        document.getElementById("game-message").textContent =
+          memoryScores["Вов"] > memoryScores["Арі"]
+            ? "Переміг Вов! ❤️"
+            : memoryScores["Арі"] > memoryScores["Вов"]
+            ? "Перемогла Арі! 💙"
+            : "Нічия! ❤️💙";
+      }
+      drawMemoryGame();
+    } else {
+      document.getElementById("game-message").textContent =
+        "Не збіглися! Наступний хід іншого гравця.";
+
+      setTimeout(() => {
+        memoryOpened = [];
+        memoryTurn = memoryTurn === "Вов" ? "Арі" : "Вов";
+        memoryLocked = false;
+        drawMemoryGame();
+      },1000);
+    }
+  }
+}
+
+startMemoryGame();
+</script>
+  
 <footer>Створено з любов'ю для Вова та Арі · <span id="year"></span></footer>
 </main>
 <script>
