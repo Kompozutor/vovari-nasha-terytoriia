@@ -250,6 +250,23 @@ $("loginForm").addEventListener("submit", async event => {
   await enterGame();
 });
 
+  $("forgotPassword").onclick = async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    $("loginMessage").textContent = "Спочатку введіть пошту Арі.";
+    return;
+  }
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://kompozutor.github.io/vovari-nasha-terytoriia/game.html"
+  });
+
+  $("loginMessage").textContent = error
+    ? "Помилка: " + error.message
+    : "Лист для відновлення пароля надіслано! ❤️";
+};
+
 $("logout").onclick = async () => {
   await client.auth.signOut();
   player = "";
