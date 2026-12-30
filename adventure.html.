@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171525">
+<title>Подорож крізь стихії — ВОВАРІ</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at top, #24456b, #171525 55%, #090911);
+  color: white;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+.container {
+  max-width: 700px;
+  margin: 35px auto;
+}
+
+h1 {
+  font-size: clamp(28px, 6vw, 44px);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #c8c5dc;
+  font-size: 16px;
+  margin-bottom: 30px;
+}
+
+.players {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 28px 0;
+}
+
+.player {
+  padding: 18px 30px;
+  border-radius: 18px;
+  background: #ffffff12;
+  border: 1px solid #ffffff30;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.vov {
+  color: #73aaff;
+}
+
+.ari {
+  color: #ff819c;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.level {
+  padding: 20px 10px;
+  border-radius: 16px;
+  background: #ffffff12;
+  border: 1px solid #ffffff25;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.info {
+  margin-top: 30px;
+  padding: 20px;
+  background: #ffffff0d;
+  border-radius: 18px;
+  color: #d5d3e2;
+  line-height: 1.7;
+}
+
+.back {
+  display: inline-block;
+  margin-top: 25px;
+  color: #a9caff;
+  text-decoration: none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div style="font-size:45px">🌍🎲</div>
+
+  <h1>ПОДОРОЖ КРІЗЬ СТИХІЇ</h1>
+
+  <div class="subtitle">
+    ВЕЛИКА ПРИГОДА ❤️💙
+  </div>
+
+  <div class="players">
+    <div class="player vov">❤️ ВОВ</div>
+    <div class="player ari">💙 АРІ</div>
+  </div>
+
+  <h2>Чотири стихії — одна велика пригода</h2>
+
+  <div class="levels">
+    <div class="level">🌿<br>ДЖУНГЛІ</div>
+    <div class="level">🦁<br>САФАРІ</div>
+    <div class="level">🌊<br>МОРЕ</div>
+    <div class="level">🌋<br>ВУЛКАН</div>
+  </div>
+
+  <div class="info">
+    🎴 144 картки<br>
+    🎲 Два кубики<br>
+    ❤️💙 Два гравці<br>
+    🏆 Фініш — сектор №236<br><br>
+    Перемога настає лише тоді,
+    коли гравець перетинає фініш
+    та виходить за межі поля.
+  </div>
+
+  <a class="back" href="index.html">
+    ← Повернутися на територію ВОВАРІ
+  </a>
+
+</div>
+</body>
+</html>
