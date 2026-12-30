@@ -295,7 +295,15 @@ client
     if (!busy) await load();
   })
   .subscribe();
-
+client.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    $("login").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    $("loginForm").classList.add("hidden");
+    $("recovery").classList.remove("hidden");
+    $("loginMessage").textContent = "Введіть новий пароль";
+  }
+});
 await enterGame();
 
 })();
