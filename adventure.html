@@ -1,54 +1,134 @@
-
 <!DOCTYPE html>
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#171525">
-<title>Подорож крізь стихії — ВОВАРІ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ВОВАРІ — Подорож крізь 4 стихії</title>
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;min-height:100vh;padding:24px 16px;
-background:radial-gradient(ellipse at top,#24456b,#171525 55%,#090911);
-color:white;font-family:system-ui,sans-serif;text-align:center
+ margin:0;padding:12px;
+ background:#171525;color:white;
+ font-family:Arial,sans-serif;text-align:center
 }
-.container{max-width:700px;margin:35px auto}
-h1{font-size:clamp(28px,6vw,44px);line-height:1.2}
-.subtitle{color:#c8c5dc;margin-bottom:30px}
-.players{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:28px 0}
-.player{padding:18px 30px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff30;font-size:20px;font-weight:bold}
-.vov{color:#73aaff}.ari{color:#ff819c}
-.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:28px}
-.level{padding:20px 10px;border-radius:16px;background:#ffffff12;border:1px solid #ffffff25;font-size:17px;font-weight:bold}
-.info{margin-top:30px;padding:20px;background:#ffffff0d;border-radius:18px;color:#d5d3e2;line-height:1.7}
-.back{display:inline-block;margin-top:25px;color:#a9caff;text-decoration:none}
+h1{font-size:23px;color:#ffd879}
+.subtitle{color:#ddd;margin-bottom:15px}
+.board{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:8px;max-width:900px;margin:auto;
+}
+.realm{
+ min-width:0;min-height:280px;
+ padding:9px;border:3px solid #fff5;
+ border-radius:14px;
+ overflow:hidden;
+}
+.jungle{background:linear-gradient(145deg,#123d25,#397d38)}
+.safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
+.sea{background:linear-gradient(145deg,#075078,#21a9c5)}
+.volcano{background:linear-gradient(145deg,#451b20,#c34720)}
+.realm h2{font-size:17px;margin:4px}
+.description{font-size:12px;margin:5px 0 10px}
+.cells{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:3px;
+}
+.cell{
+ aspect-ratio:1;
+ display:flex;align-items:center;justify-content:center;
+ border-radius:5px;background:#ffffffd9;
+ color:#171525;font-weight:bold;font-size:11px;
+ position:relative;
+}
+.cell.card{
+ background:#ffe36c;
+ outline:2px solid #fff;
+}
+.cell.card:after{
+ content:"🃏";position:absolute;
+ right:-2px;top:-5px;font-size:9px
+}
+.cell.start{background:#65e68b}
+.cell.finish{background:#ffb34e}
+.info{
+ max-width:600px;margin:18px auto;
+ padding:14px;background:#29243e;
+ border-radius:12px
+}
+@media(max-width:420px){
+ body{padding:6px}
+ .realm{padding:5px;min-height:220px}
+ .realm h2{font-size:14px}
+ .description{font-size:10px}
+ .cell{font-size:9px}
+ .cells{gap:2px}
+}
 </style>
 </head>
 <body>
-<div class="container">
-<div style="font-size:45px">🌍🎲</div>
-<h1>ПОДОРОЖ КРІЗЬ СТИХІЇ</h1>
-<div class="subtitle">ВЕЛИКА ПРИГОДА ❤️💙</div>
-<div class="players">
-<div class="player vov">❤️ ВОВ</div>
-<div class="player ari">💙 АРІ</div>
+
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+
+<div class="board">
+ <section class="realm jungle">
+  <h2>🌿 ДЖУНГЛІ</h2>
+  <div class="description">🐍 Змія — від хвоста до голови</div>
+  <div class="cells" id="jungle"></div>
+ </section>
+
+ <section class="realm sea">
+  <h2>🌊 МОРЕ</h2>
+  <div class="description">🐠 Рибка та бульбашки</div>
+  <div class="cells" id="sea"></div>
+ </section>
+
+ <section class="realm safari">
+  <h2>🦁 САФАРІ</h2>
+  <div class="description">🐘 Слон і хобот із водою</div>
+  <div class="cells" id="safari"></div>
+ </section>
+
+ <section class="realm volcano">
+  <h2>🌋 ВУЛКАН</h2>
+  <div class="description">🔥 Каміння серед лави</div>
+  <div class="cells" id="volcano"></div>
+ </section>
 </div>
-<h2>Чотири стихії — одна велика пригода</h2>
-<div class="levels">
-<div class="level">🌿<br>ДЖУНГЛІ</div>
-<div class="level">🦁<br>САФАРІ</div>
-<div class="level">🌊<br>МОРЕ</div>
-<div class="level">🌋<br>ВУЛКАН</div>
-</div>
+
 <div class="info">
-🎴 144 картки<br>
-🎲 Два кубики<br>
-❤️💙 Два гравці<br>
-🏆 Фініш — сектор №236<br><br>
-Перемога настає лише тоді, коли гравець перетинає фініш та виходить за межі поля.
+ <div>Вов ❤️ — позиція: <b>1</b></div>
+ <div>Арі 💙 — позиція: <b>1</b></div>
+ <p>🃏 Кожна четверта клітинка — карткова.</p>
+ <p>🏆 Перемога після проходження 236-ї клітинки.</p>
 </div>
-<a class="back" href="index.html">← Повернутися на територію ВОВАРІ</a>
-</div>
+
+<script>
+const levels=[
+ {id:"jungle",start:1,end:59},
+ {id:"safari",start:60,end:118},
+ {id:"sea",start:119,end:177},
+ {id:"volcano",start:178,end:236}
+];
+
+levels.forEach(level=>{
+ const board=document.getElementById(level.id);
+
+ for(let n=level.start;n<=level.end;n++){
+  const local=n-level.start+1;
+  const cell=document.createElement("div");
+  cell.className="cell";
+  cell.textContent=n;
+
+  if(local%4===0)cell.classList.add("card");
+  if(n===1)cell.classList.add("start");
+  if(n===236)cell.classList.add("finish");
+
+  board.appendChild(cell);
+ }
+});
+</script>
+
 </body>
 </html>
