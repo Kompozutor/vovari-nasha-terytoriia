@@ -5,6 +5,7 @@
   const SUPABASE_URL = window.SUPABASE_URL;
   const SUPABASE_KEY = window.SUPABASE_PUBLISHABLE_KEY;
   const SPACE_ID = "8b30c119-fa40-46ce-80b3-381c5c72674b";
+  const SITE_URL = "https://kompozutor.github.io/vovari-nasha-terytoriia/";
 
   const ALLOWED_USERS = {
     "33769a72-7aed-4eaf-991a-f8e6abc73f56": "Арі",
@@ -14,7 +15,7 @@
   const $ = id => document.getElementById(id);
 
   if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) {
-    alert("Не вдалося підключити Supabase. Перевір config.js.");
+    alert("Помилка підключення Supabase. Перевір config.js.");
     return;
   }
 
@@ -25,15 +26,128 @@
 
   let currentUser = null;
 
+  function showMessage(id, text) {
+    const element = $(id);
+    if (element) element.textContent = text;
+  }
+
   function showPrivateArea(show) {
     $("auth").classList.toggle("hidden", show);
     $("inside").classList.toggle("hidden", !show);
   }
 
-  function showMessage(id, text) {
-    const element = $(id);
-    if (element) element.textContent = text;
+  // Створюємо елементи відновлення пароля
+  const authPanel = $("auth");
+
+  const forgotButton = document.createElement("button");
+  forgotButton.type = "button";
+  forgotButton.textContent = "ЗАБУЛИ ПАРОЛЬ?";
+  forgotButton.style.marginTop = "12px";
+  forgotButton.style.background = "#35436c";
+  $("login-form").appendChild(forgotButton);
+
+  const recoveryPanel = document.createElement("section");
+  recoveryPanel.id = "recovery-panel";
+  recoveryPanel.className = "hidden";
+
+  recoveryPanel.innerHTML = `
+    <h2>🔐 Відновлення пароля</h2>
+    <p>Введи новий пароль для свого акаунта.</p>
+    <form id="new-password-form">
+      <input
+        id="new-password"
+        type="password"
+        placeholder="Новий пароль"
+        minlength="6"
+        autocomplete="new-password"
+        required
+      >
+      <input
+        id="repeat-password"
+        type="password"
+        placeholder="Повтори новий пароль"
+        minlength="6"
+        autocomplete="new-password"
+        required
+      >
+      <button type="submit">ЗБЕРЕГТИ НОВИЙ ПАРОЛЬ</button>
+    </form>
+    <p id="recovery-message" aria-live="polite"></p>
+  `;
+
+  authPanel.appendChild(recoveryPanel);
+
+  function showRecoveryForm() {
+    $("login-form").classList.add("hidden");
+    recoveryPanel.classList.remove("hidden");
+    showMessage("auth-message", "Посилання підтверджено. Встанови новий пароль.");
   }
+
+  forgotButton.addEventListener("click", async () => {
+    const email = $("email").value.trim().toLowerCase();
+
+    if (!email) {
+      showMessage("auth-message", "Спочатку введи електронну пошту.");
+      $("email").focus();
+      return;
+    }
+
+    if (email !== "arianabolog884@gmail.com" &&
+        email !== "loiskent460@gmail.com") {
+      showMessage("auth-message", "Ця адреса не належить учасникам простору.");
+      return;
+    }
+
+    showMessage("auth-message", "Надсилаємо лист для відновлення...");
+
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: SITE_URL
+    });
+
+    if (error) {
+      showMessage("auth-message", "Помилка: " + error.message);
+      return;
+    }
+
+    showMessage(
+      "auth-message",
+      "Лист надіслано. Перевір пошту та папку Спам."
+    );
+  });
+
+  $("new-password-form").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const password = $("new-password").value;
+    const repeated = $("repeat-password").value;
+
+    if (password.length < 6) {
+      showMessage("recovery-message", "Пароль має містити щонайменше 6 символів.");
+      return;
+    }
+
+    if (password !== repeated) {
+      showMessage("recovery-message", "Паролі не збігаються.");
+      return;
+    }
+
+    showMessage("recovery-message", "Зберігаємо новий пароль...");
+
+    const { data, error } = await client.auth.updateUser({
+      password
+    });
+
+    if (error) {
+      showMessage("recovery-message", "Помилка: " + error.message);
+      return;
+    }
+
+    showMessage("recovery-message", "Новий пароль збережено! ❤️💙");
+
+    if (data.user) {
+      await checkAccess(data.user);
+    }
+  });
 
   async function loadDiary() {
     const list = $("diary-list");
@@ -65,8 +179,7 @@
       title.textContent = entry.title || "Без назви";
 
       const author = document.createElement("small");
-      author.textContent =
-        ALLOWED_USERS[entry.user_id] || "Учасник";
+      author.textContent = ALLOWED_USERS[entry.user_id] || "Учасник";
 
       const content = document.createElement("p");
       content.textContent = entry.content || "";
@@ -98,16 +211,11 @@
     if (error) {
       currentUser = null;
       showPrivateArea(false);
-      showMessage(
-        "auth-message",
-        "Помилка перевірки доступу: " + error.message
-      );
+      showMessage("auth-message", "Помилка перевірки доступу: " + error.message);
       return;
     }
 
-    const isMember = data?.some(
-      member => member.user_id === user.id
-    );
+    const isMember = data?.some(member => member.user_id === user.id);
 
     if (!isMember) {
       await client.auth.signOut();
@@ -208,8 +316,14 @@
 
     $("diary-form").reset();
     showMessage("diary-message", "Запис збережено! ❤️💙");
-
     await loadDiary();
+  });
+
+  // Supabase повідомляє, коли користувач переходить за посиланням відновлення
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showRecoveryForm();
+    }
   });
 
   async function restoreSession() {
