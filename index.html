@@ -61,6 +61,37 @@
       color: #ffd2df;
       overflow-wrap: anywhere;
     }
+    .games-heading {
+      text-align: center;
+      margin: 30px auto;
+      padding: 20px 10px;
+    }
+
+    .games-heading h2 {
+      text-align: center;
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    .games-heading p {
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .games-button {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 18px 34px;
+      background: linear-gradient(135deg, #ff315b, #704cff);
+      color: white;
+      font-size: 21px;
+      font-weight: 900;
+      text-decoration: none;
+      border-radius: 16px;
+      border: 2px solid white;
+      box-shadow: 0 5px 22px #ff315b88;
+    }
+    
   </style>
 </head>
 <body>
@@ -141,40 +172,12 @@
 
     <hr>
 
-    <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
-    <p>Два серця. Одна територія.</p>
-    <a href="games.html">ВІДКРИТИ ІГРИ</a>
+    <div class="games-heading">
+  <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
+  <p>Два серця. Одна територія.</p>
+  <a class="games-button" href="games.html">🎲 ВІДКРИТИ ІГРИ</a>
+</div>
 
-    <p>
-      <button id="logout" type="button">ВИЙТИ З АКАУНТА</button>
-    </p>
-  </section>
-
-  <footer>
-    Створено з любов'ю для Вова та Арі ·
-    <span id="year"></span>
-  </footer>
-
-</main>
-
-<script>
-  const beginning = new Date("2025-11-21T00:00:00+02:00");
-
-  function updateCounter() {
-    const now = new Date();
-    const days = Math.max(
-      0,
-      Math.floor((now.getTime() - beginning.getTime()) / 86400000)
-    );
-    document.getElementById("days").textContent =
-      days.toLocaleString("uk-UA");
-    document.getElementById("year").textContent =
-      now.getFullYear();
-  }
-
-  updateCounter();
-</script>
-
-<script src="app.js?v=5"></script>
-</body>
-</html>
+<p>
+  <button id="logout" type="button">ВИЙТИ З АКАУНТА</button>
+</p>
