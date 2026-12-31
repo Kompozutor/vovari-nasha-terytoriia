@@ -268,31 +268,278 @@ try{
  turnEl.textContent="Перевір підключення.";
  rollButton.disabled=true;
  console.error(e);
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171525">
+<title>ВОВАРІ — Подорож крізь 4 стихії</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#171525;color:white;font-family:Arial,sans-serif;text-align:center}
+h1{color:#ffd879;font-size:22px}
+.subtitle{color:#ddd;margin-bottom:16px}
+.board{width:100%;max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.realm{position:relative;min-width:0;overflow:hidden;border:2px solid #ffffff66;border-radius:12px;background:#29243e}
+.realm img{display:block;width:100%;height:auto}
+.token{position:absolute;width:clamp(13px,2.4vw,25px);height:clamp(13px,2.4vw,25px);border:2px solid white;border-radius:50%;transform:translate(-50%,-50%);z-index:5;box-shadow:0 1px 5px #000;pointer-events:none}
+.token.vov{background:#168cff}
+.token.ari{background:#f22b45}
+.token span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:bold;color:white;text-shadow:0 1px 2px #000}
+.panel{max-width:700px;margin:16px auto;padding:16px;background:#29243e;border:1px solid #ffffff44;border-radius:14px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{padding:12px;border-radius:10px;background:#171525;border:2px solid #ffffff33}
+.player strong{display:block;font-size:20px;margin-bottom:8px}
+.position{font-size:25px;color:#ffd879}
+.dice{font-size:45px;margin:12px}
+button{background:#ffd879;color:#171525;border:0;border-radius:10px;padding:14px 22px;font-size:17px;font-weight:bold;cursor:pointer;margin:6px}
+button:disabled{opacity:.4;cursor:not-allowed}
+#status{line-height:1.5;margin:12px 0}
+.small{font-size:13px;color:#bbb}
+@media(max-width:500px){body{padding:5px}h1{font-size:17px}.subtitle{font-size:12px}.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.realm{border-width:1px;border-radius:7px}.panel{padding:10px}button{font-size:15px;padding:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+</header>
+
+<main class="board">
+<section class="realm" data-realm="volcano"><img src="./volcano.jpg" alt="Вулкан"></section>
+<section class="realm" data-realm="sea"><img src="./sea.jpg" alt="Море"></section>
+<section class="realm" data-realm="jungle"><img src="./jungle.jpg" alt="Джунглі"></section>
+<section class="realm" data-realm="safari"><img src="./safari.jpg" alt="Сафарі"></section>
+</main>
+
+<section class="panel">
+<h2>❤️💙 ГРАЄМО РАЗОМ</h2>
+<div id="status">Підключення до гри...</div>
+<div class="players">
+<div class="player"><strong>🔵 ВОВ</strong><div class="position" id="vovPosition">0</div><div class="small">пройдено клітинок</div></div>
+<div class="player"><strong>🔴 АРІ</strong><div class="position" id="ariPosition">0</div><div class="small">пройдено клітинок</div></div>
+</div>
+<div class="dice" id="dice">🎲 🎲</div>
+<div id="turnText">Завантаження...</div>
+<button id="rollButton" disabled>🎲 Кинути кубики</button>
+<p class="small">236 клітинок — фініш за межами останньої клітинки.</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+(async function(){
+const VOV_ID="5b04b7a6-0c46-4189-9cee-3f56f58663ad";
+const ARI_ID="33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const SPACE_ID=window.COUPLE_SPACE_ID;
+const statusEl=document.getElementById("status");
+const turnEl=document.getElementById("turnText");
+const diceEl=document.getElementById("dice");
+const rollButton=document.getElementById("rollButton");
+let client,user,myName,state,lastUpdated="";
+
+const initialState=()=>({players:{Vov:0,Ari:0},turn:"Vov",dice:[0,0],finished:false,winner:null,message:"Гра починається! Першим ходить Вов."});
+
+function line(n,x1,y1,x2,y2){
+ const a=[];
+ for(let i=0;i<n;i++){
+  const t=n===1?0:i/(n-1);
+  a.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);
+ }
+ return a;
+}
+function build(parts){return parts.flatMap(p=>line(p[0],p[1],p[2],p[3],p[4]));}
+
+const routes={
+ jungle:build([
+ [11,5,90,94,90],[1,94,90,94,75],[10,88,73,12,73],
+ [1,7,73,6,59],[11,7,52,92,52],[1,94,52,94,37],
+ [10,88,30,12,30],[1,6,30,6,19],[8,14,10,74,10]
+ ]),
+ safari:build([
+ [7,27,11,77,11],[1,82,11,82,19],[9,82,29,12,29],
+ [1,8,29,8,40],[9,12,49,82,49],[1,83,49,83,58],
+ [9,83,66,9,66],[1,8,66,8,77],[10,13,87,85,87],
+ [7,92,77,92,12]
+ ]),
+ sea:build([
+ [7,64,90,13,90],[10,15,76,93,76],[1,93,76,93,63],
+ [9,88,52,19,52],[1,15,52,15,42],[9,22,31,84,31],
+ [11,93,12,7,12],[7,7,12,7,88]
+ ]),
+ volcano:build([
+ [5,91,74,91,26],[11,91,12,7,12],[3,6,12,6,51],
+ [1,19,51,19,51],[2,22,39,22,27],
+ [3,30,27,30,51],[3,39,51,39,27],[3,49,27,49,51],
+ [3,58,51,58,27],[3,68,27,68,51],[3,78,51,78,27],
+ [3,87,27,87,51],[10,87,64,6,64],[1,6,64,6,77],
+ [8,17,78,81,78],[1,84,78,84,87],[9,77,93,6,93]
+ ])
+};
+
+function realmFor(position){
+ if(position<=0)return null;
+ if(position<=54)return {name:"jungle",local:position};
+ if(position<=109)return {name:"safari",local:position-54};
+ if(position<=164)return {name:"sea",local:position-109};
+ if(position<=236)return {name:"volcano",local:position-164};
+ return null;
+}
+
+function placeToken(position,cls,label){
+ const info=realmFor(position);
+ if(!info)return;
+ const realm=document.querySelector('[data-realm="'+info.name+'"]');
+ const point=routes[info.name][info.local-1];
+ if(!realm||!point)return;
+ const token=document.createElement("div");
+ token.className="token "+cls;
+ token.style.left=point[0]+"%";
+ token.style.top=point[1]+"%";
+ const span=document.createElement("span");
+ span.textContent=label;
+ token.appendChild(span);
+ realm.appendChild(token);
+}
+
+function drawTokens(){
+ document.querySelectorAll(".token").forEach(x=>x.remove());
+ if(!state)return;
+ placeToken(state.players.Vov,"vov","В");
+ placeToken(state.players.Ari,"ari","А");
+}
+
+function show(){
+ document.getElementById("vovPosition").textContent=state.players.Vov;
+ document.getElementById("ariPosition").textContent=state.players.Ari;
+ diceEl.textContent=state.dice[0]?"🎲 "+state.dice[0]+"   🎲 "+state.dice[1]:"🎲 🎲";
+ if(state.finished){
+  turnEl.textContent="🏆 Переможець: "+state.winner+"!";
+  statusEl.textContent="Подорож завершена!";
+ }else{
+  turnEl.textContent="Зараз ходить: "+(state.turn==="Vov"?"🔵 ВОВ":"🔴 АРІ");
+  statusEl.textContent=state.message||"Гра триває.";
+ }
+ rollButton.disabled=!user||state.finished||state.turn!==myName;
+ drawTokens();
+}
+
+async function loadState(){
+ const {data,error}=await client.from("adventure_game_rooms")
+  .select("game_state,updated_at")
+  .eq("space_id",SPACE_ID).maybeSingle();
+ if(error)throw error;
+ if(!data){
+  state=initialState();
+  await saveState();
+  return;
+ }
+ state=data.game_state;
+ if(!state.players)state=initialState();
+ state.players.Vov=Number(state.players.Vov)||0;
+ state.players.Ari=Number(state.players.Ari)||0;
+ lastUpdated=data.updated_at;
+ show();
+}
+
+async function saveState(){
+ const now=new Date().toISOString();
+ const {error}=await client.from("adventure_game_rooms").upsert({
+  space_id:SPACE_ID,
+  game_state:state,
+  updated_by:user.id,
+  updated_at:now
+ },{onConflict:"space_id"});
+ if(error)throw error;
+ lastUpdated=now;
+ show();
+}
+
+async function syncState(){
+ const {data,error}=await client.from("adventure_game_rooms")
+  .select("game_state,updated_at")
+  .eq("space_id",SPACE_ID).maybeSingle();
+ if(error||!data)return;
+ if(data.updated_at!==lastUpdated){
+  state=data.game_state;
+  lastUpdated=data.updated_at;
+  show();
+ }
+}
+
+try{
+ if(!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY||!SPACE_ID)
+  throw new Error("Не знайдено налаштування Supabase у config.js");
+
+ client=window.supabase.createClient(
+  window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY
+ );
+
+ const {data:{user:currentUser},error:authError}=await client.auth.getUser();
+ if(authError||!currentUser)
+  throw new Error("Спочатку увійди на головній сторінці сайту.");
+
+ user=currentUser;
+ if(user.id===VOV_ID)myName="Vov";
+ else if(user.id===ARI_ID)myName="Ari";
+ else throw new Error("Цей обліковий запис не має доступу до гри.");
+
+ await loadState();
+ show();
+
+ rollButton.addEventListener("click",async()=>{
+  if(state.finished||state.turn!==myName)return;
+  rollButton.disabled=true;
+  statusEl.textContent="Кидаємо кубики...";
+  const d1=Math.floor(Math.random()*6)+1;
+  const d2=Math.floor(Math.random()*6)+1;
+  const total=d1+d2;
+  state.dice=[d1,d2];
+  state.players[myName]+=total;
+
+  if(state.players[myName]>236){
+   state.finished=true;
+   state.winner=myName==="Vov"?"ВОВ 🔵":"АРІ 🔴";
+   state.message="Перемога! Подорож завершена!";
+  }else if(d1===d2){
+   state.message="Випав дубль! Ти отримуєш ще один хід.";
+  }else{
+   state.turn=myName==="Vov"?"Ari":"Vov";
+   state.message="Випало "+d1+" і "+d2+". Разом "+total+
+    ". Наступний хід — "+(state.turn==="Vov"?"Вов":"Арі")+".";
+  }
+
+  try{await saveState();}
+  catch(e){
+   statusEl.textContent="Помилка збереження: "+e.message;
+   rollButton.disabled=false;
+  }
+ });
+ setInterval(syncState,2500);
+}catch(e){
+ statusEl.textContent="Помилка: "+e.message;
+ turnEl.textContent="Перевір підключення.";
+ rollButton.disabled=true;
+ console.error(e);
 }
 })();
-</script>
- <script>
-document.querySelectorAll('.realm img').forEach(img => {
-  img.style.cursor = 'zoom-in';
 
-  img.addEventListener('click', () => {
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-      position:fixed;inset:0;background:#090812;
-      z-index:99999;display:flex;align-items:center;
-      justify-content:center;padding:8px;
-    `;
-
-    const enlarged = document.createElement('img');
-    enlarged.src = img.src;
-    enlarged.style.cssText =
-      'max-width:100%;max-height:100%;object-fit:contain';
-
-    overlay.appendChild(enlarged);
-    overlay.onclick = () => overlay.remove();
-    document.body.appendChild(overlay);
-  });
+document.querySelectorAll(".realm img").forEach(img=>{
+ img.style.cursor="zoom-in";
+ img.addEventListener("click",()=>{
+  const overlay=document.createElement("div");
+  overlay.style.cssText="position:fixed;inset:0;background:#090812;z-index:99999;display:flex;align-items:center;justify-content:center;padding:8px";
+  const enlarged=document.createElement("img");
+  enlarged.src=img.src;
+  enlarged.style.cssText="max-width:100%;max-height:100%;object-fit:contain";
+  overlay.appendChild(enlarged);
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+ });
 });
- </script>
+</script>
 </body>
 </html>
+
