@@ -110,64 +110,132 @@ function horizontalSnake(rows,cols,remove,flipX,flipY){
    let y=8+r*84/(rows-1);
    if(flipX)x=100-x;
    if(flipY)y=100-y;
-   points.push([x,y]);
-  }
- }
- return points;
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171525">
+<title>ВОВАРІ — Наша пригода</title>
+
+<style>
+* {
+  box-sizing: border-box;
 }
 
-function verticalSnake(rows,cols,remove,flipX,flipY){
- const points=[];
- for(let c=0;c<cols;c++){
-  for(let k=0;k<rows;k++){
-   const r=c%2===0?k:rows-1-k;
-   const index=c*rows+k;
-   if(remove.includes(index))continue;
-   let x=8+c*84/(cols-1);
-   let y=8+r*84/(rows-1);
-   if(flipX)x=100-x;
-   if(flipY)y=100-y;
-   points.push([x,y]);
-  }
- }
- return points;
+body {
+  margin: 0;
+  padding: 12px;
+  background: #171525;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
 }
 
-const levels=[
- {
-  id:"jungle",start:1,
-  path:horizontalSnake(7,9,[10,25,37,52],false,true)
- },
- {
-  id:"safari",start:60,
-  path:verticalSnake(8,8,[9,18,27,36,45],false,false)
- },
- {
-  id:"sea",start:119,
-  path:verticalSnake(8,8,[9,18,27,36,45],true,true)
- },
- {
-  id:"volcano",start:178,
-  path:verticalSnake(8,8,[10,19,28,37,46],true,true)
- }
-];
+h1 {
+  color: #ffd879;
+  font-size: 22px;
+  margin: 12px 0 6px;
+}
 
-levels.forEach(level=>{
- const board=document.getElementById(level.id);
- level.path.forEach((pos,index)=>{
-  const cell=document.createElement("div");
-  cell.className="cell";
-  cell.textContent=level.start+index;
-  cell.style.left=pos[0]+"%";
-  cell.style.top=pos[1]+"%";
+.subtitle {
+  margin-bottom: 18px;
+  color: #ddd;
+}
 
-  if((index+1)%4===0)cell.classList.add("card");
-  if(index===0)cell.classList.add("start");
-  if(index===58)cell.classList.add("finish");
+.board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 1200px;
+  margin: auto;
+}
 
-  board.appendChild(cell);
- });
-});
-</script>
+.realm {
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid #ffffff66;
+  border-radius: 10px;
+  background: #29243e;
+}
+
+.realm img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.info {
+  max-width: 700px;
+  margin: 18px auto;
+  padding: 14px;
+  background: #29243e;
+  border-radius: 12px;
+}
+
+.info p {
+  margin: 7px;
+}
+
+@media (max-width: 500px) {
+  body {
+    padding: 5px;
+  }
+
+  .board {
+    gap: 5px;
+  }
+
+  .realm {
+    border-width: 1px;
+    border-radius: 6px;
+  }
+
+  h1 {
+    font-size: 17px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+
+<main class="board">
+
+  <section class="realm">
+    <img src="volcano.jpg" alt="Рівень Вулкан">
+  </section>
+
+  <section class="realm">
+    <img src="sea.jpg" alt="Рівень Море">
+  </section>
+
+  <section class="realm">
+    <img src="jungle.jpg" alt="Рівень Джунглі">
+  </section>
+
+  <section class="realm">
+    <img src="safari.jpg" alt="Рівень Сафарі">
+  </section>
+
+</main>
+
+<div class="info">
+  <p>❤️ Вов — гравець 1</p>
+  <p>💙 Арі — гравець 2</p>
+  <p>🃏 Карткові клітинки позначені кольорами на малюнках.</p>
+  <p>🏆 Фініш — клітинка 236.</p>
+</div>
+
 </body>
 </html>
+
