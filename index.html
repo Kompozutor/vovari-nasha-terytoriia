@@ -7,11 +7,16 @@
   <meta name="theme-color" content="#171525">
   <title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
   <meta name="description" content="Приватний спільний простір Вова та Арі.">
+
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+
   <style>
-    .hidden { display: none !important; }
+    .hidden {
+      display: none !important;
+    }
+
     .auth-panel, .private-panel {
       margin: 24px 0;
       padding: 24px;
@@ -20,7 +25,9 @@
       border: 1px solid #68456f;
       color: white;
     }
-    .auth-panel input, .private-panel input,
+
+    .auth-panel input,
+    .private-panel input,
     .private-panel textarea {
       display: block;
       width: 100%;
@@ -33,7 +40,9 @@
       color: white;
       font: inherit;
     }
-    .auth-panel button, .private-panel button {
+
+    .auth-panel button,
+    .private-panel button {
       padding: 13px 22px;
       border: 0;
       border-radius: 10px;
@@ -42,6 +51,7 @@
       font-weight: bold;
       cursor: pointer;
     }
+
     .member {
       display: inline-block;
       margin: 5px;
@@ -50,6 +60,7 @@
       background: #35436c;
       color: white;
     }
+
     .diary-entry {
       margin: 14px 0;
       padding: 16px;
@@ -57,10 +68,13 @@
       background: #302943;
       overflow-wrap: anywhere;
     }
+
     #auth-message, #diary-message {
       color: #ffd2df;
       overflow-wrap: anywhere;
     }
+
+    /* Оформлення розділу ігор */
     .games-heading {
       text-align: center;
       margin: 30px auto;
@@ -91,9 +105,9 @@
       border: 2px solid white;
       box-shadow: 0 5px 22px #ff315b88;
     }
-    
   </style>
 </head>
+
 <body>
 <main class="shell">
 
@@ -127,6 +141,7 @@
         autocomplete="username"
         required
       >
+
       <input
         id="password"
         type="password"
@@ -134,6 +149,7 @@
         autocomplete="current-password"
         required
       >
+
       <button type="submit">УВІЙТИ</button>
     </form>
 
@@ -158,12 +174,14 @@
         maxlength="120"
         required
       >
+
       <textarea
         id="diary-content"
         placeholder="Напишіть щось одне одному..."
         rows="5"
         required
       ></textarea>
+
       <button type="submit">ЗБЕРЕГТИ ЗАПИС</button>
     </form>
 
@@ -173,11 +191,52 @@
     <hr>
 
     <div class="games-heading">
-  <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
-  <p>Два серця. Одна територія.</p>
-  <a class="games-button" href="games.html">🎲 ВІДКРИТИ ІГРИ</a>
-</div>
+      <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
+      <p>Два серця. Одна територія.</p>
+      <a class="games-button" href="games.html">
+        🎲 ВІДКРИТИ ІГРИ
+      </a>
+    </div>
 
-<p>
-  <button id="logout" type="button">ВИЙТИ З АКАУНТА</button>
-</p>
+    <p>
+      <button id="logout" type="button">
+        ВИЙТИ З АКАУНТА
+      </button>
+    </p>
+
+  </section>
+
+  <footer>
+    Створено з любов'ю для Вова та Арі ·
+    <span id="year"></span>
+  </footer>
+
+</main>
+
+<script>
+  const beginning = new Date("2025-11-21T00:00:00+02:00");
+
+  function updateCounter() {
+    const now = new Date();
+
+    const days = Math.max(
+      0,
+      Math.floor(
+        (now.getTime() - beginning.getTime()) / 86400000
+      )
+    );
+
+    document.getElementById("days").textContent =
+      days.toLocaleString("uk-UA");
+
+    document.getElementById("year").textContent =
+      now.getFullYear();
+  }
+
+  updateCounter();
+</script>
+
+<script src="app.js?v=5"></script>
+
+</body>
+</html>
