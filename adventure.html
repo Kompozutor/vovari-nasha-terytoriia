@@ -38,6 +38,52 @@ h1{color:#ffd879;font-size:22px}
  border:2px solid #ffffff66;
  border-radius:12px;
  background:#29243e;
+ isolation:isolate;
+ animation:realmGlow 4s ease-in-out infinite;
+}
+
+/* 🌴 ДЖУНГЛІ */
+.realm[data-realm="jungle"]{
+ border-color:#36d66b;
+ animation:jungleGlow 3s ease-in-out infinite;
+}
+
+/* 🦁 САФАРІ */
+.realm[data-realm="safari"]{
+ border-color:#e9b34b;
+ animation:safariGlow 3.5s ease-in-out infinite;
+}
+
+/* 🌊 МОРЕ */
+.realm[data-realm="sea"]{
+ border-color:#36c9ff;
+ animation:seaGlow 3s ease-in-out infinite;
+}
+
+/* 🌋 ВУЛКАН */
+.realm[data-realm="volcano"]{
+ border-color:#ff5938;
+ animation:volcanoGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes jungleGlow{
+ 0%,100%{box-shadow:0 0 5px #20d65a55}
+ 50%{box-shadow:0 0 24px #20ff6a99}
+}
+
+@keyframes safariGlow{
+ 0%,100%{box-shadow:0 0 5px #e9b34b55}
+ 50%{box-shadow:0 0 24px #ffc247aa}
+}
+
+@keyframes seaGlow{
+ 0%,100%{box-shadow:0 0 5px #36c9ff55}
+ 50%{box-shadow:0 0 25px #36c9ffff}
+}
+
+@keyframes volcanoGlow{
+ 0%,100%{box-shadow:0 0 6px #ff452855}
+ 50%{box-shadow:0 0 28px #ff3510cc}
 }
 
 .realm img{
