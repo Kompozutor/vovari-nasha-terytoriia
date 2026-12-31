@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="uk">
 <head>
@@ -7,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:12px;background:#171525;color:white;
+ margin:0;padding:10px;background:#171525;color:white;
  font-family:Arial,sans-serif;text-align:center
 }
 h1{font-size:22px;color:#ffd879}
@@ -17,33 +18,31 @@ h1{font-size:22px;color:#ffd879}
  gap:8px;max-width:1000px;margin:auto
 }
 .realm{
- min-width:0;padding:9px;border:3px solid #ffffff55;
+ min-width:0;padding:7px;border:2px solid #ffffff66;
  border-radius:14px;overflow:hidden
 }
 .jungle{background:linear-gradient(145deg,#123d25,#397d38)}
 .safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
 .sea{background:linear-gradient(145deg,#075078,#21a9c5)}
 .volcano{background:linear-gradient(145deg,#451b20,#c34720)}
-.realm h2{font-size:17px;margin:4px}
-.description{font-size:11px;margin:5px 0}
+.realm h2{font-size:16px;margin:4px}
+.description{font-size:10px;margin:5px 0}
 .cells{
  position:relative;width:100%;height:260px;
  margin:8px auto 2px
 }
 .cell{
- position:absolute;width:5%;height:6%;
+ position:absolute;width:4.2%;height:5%;
  transform:translate(-50%,-50%);
  display:flex;align-items:center;justify-content:center;
- border-radius:6px;background:#fff;color:#171525;
- font-size:10px;font-weight:bold;
+ border-radius:5px;background:#fff;color:#171525;
+ font-size:9px;font-weight:bold;
  border:1px solid #555;
 }
-.cell.card{
- background:#ffe36c;border:2px solid white;
-}
+.cell.card{background:#ffe36c;border:2px solid white}
 .cell.card:after{
  content:"🃏";position:absolute;right:-5px;top:-8px;
- font-size:9px
+ font-size:8px
 }
 .cell.start{background:#65e68b;border:2px solid white}
 .cell.finish{background:#ffb34e;border:2px solid white}
@@ -57,7 +56,8 @@ h1{font-size:22px;color:#ffd879}
  .realm h2{font-size:13px}
  .description{font-size:9px}
  .cells{height:190px}
-.cell{font-size:6px;width:5%;height:6%}
+ .cell{font-size:7px;width:5%;height:5%}
+}
 </style>
 </head>
 <body>
@@ -66,7 +66,6 @@ h1{font-size:22px;color:#ffd879}
 <div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
 
 <div class="board">
-
 <section class="realm volcano">
 <h2>🌋 ВУЛКАН</h2>
 <div class="description">🔥 Каміння серед лави</div>
@@ -90,14 +89,13 @@ h1{font-size:22px;color:#ffd879}
 <div class="description">🐘 Слон і водяний струмінь</div>
 <div class="cells" id="safari"></div>
 </section>
-
 </div>
 
 <div class="info">
 <p>Вов ❤️ — позиція: <b>1</b></p>
 <p>Арі 💙 — позиція: <b>1</b></p>
 <p>🃏 Кожна четверта клітинка — карткова.</p>
-<p>🏆 Перемога після виходу за клітинку 236.</p>
+<p>🏆 Перемога після клітинки 236.</p>
 </div>
 
 <script>
@@ -119,10 +117,10 @@ const levels=[
  path:[
  [8,10],[8,24],[8,40],[8,56],[8,72],[8,90],
  [22,90],[40,90],[60,90],[78,90],[92,90],
- [92,72],[78,72],[60,72],[40,72],[22,72],[8,72],
- [8,54],[22,54],[40,54],[60,54],[78,54],[92,54],
- [92,36],[78,36],[60,36],[40,36],[22,36],[8,36],
- [8,18],[22,18],[40,18],[60,18],[78,18],[92,18],
+ [92,72],[78,72],[60,72],[40,72],[22,72],
+ [22,58],[40,58],[60,58],[78,58],[92,58],
+ [92,42],[78,42],[60,42],[40,42],[22,42],[8,42],
+ [8,26],[22,26],[40,26],[60,26],[78,26],[92,26],
  [92,10]
  ]
 },
@@ -136,7 +134,7 @@ const levels=[
  [8,49],[22,49],[40,49],[60,49],[78,49],[92,49],
  [92,62],[78,62],[60,62],[40,62],[22,62],[8,62],
  [8,75],[22,75],[40,75],[60,75],[78,75],[92,75],
- [92,90],[78,90],[60,90],[40,90],[22,90],[8,90]
+ [78,90],[60,90],[40,90],[22,90],[8,90]
  ]
 },
 {
@@ -149,41 +147,54 @@ const levels=[
  [8,50],[22,50],[40,50],[60,50],[78,50],[92,50],
  [92,64],[78,64],[60,64],[40,64],[22,64],[8,64],
  [8,78],[22,78],[40,78],[60,78],[78,78],[92,78],
- [92,90],[78,90],[60,90],[40,90],[22,90],[8,90]
+ [78,90],[60,90],[40,90],[22,90],[8,90]
  ]
 }
 ];
 
 function makeRoute(points,count){
+ const clean=[];
+ const seen=new Set();
+
+ points.forEach(p=>{
+  const key=p[0]+","+p[1];
+  if(!seen.has(key)){
+   clean.push(p);
+   seen.add(key);
+  }
+ });
+
  const segments=[];
  let total=0;
 
- for(let i=0;i<points.length-1;i++){
-  const a=points[i],b=points[i+1];
+ for(let i=0;i<clean.length-1;i++){
+  const a=clean[i],b=clean[i+1];
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  segments.push({a,b,length,start:total});
-  total+=length;
+  if(length>0){
+   segments.push({a,b,length,start:total});
+   total+=length;
+  }
  }
 
  const result=[];
-
  for(let n=0;n<count;n++){
   const distance=total*n/(count-1);
-  let segment=segments[segments.length-1];
+  let s=segments[segments.length-1];
 
-  for(const s of segments){
-   if(distance<=s.start+s.length){
-    segment=s;
+  for(const item of segments){
+   if(distance<=item.start+item.length){
+    s=item;
     break;
    }
   }
 
-  const t=segment.length===0?0:
-   (distance-segment.start)/segment.length;
+  const t=Math.max(0,Math.min(1,
+   (distance-s.start)/s.length
+  ));
 
   result.push([
-   segment.a[0]+(segment.b[0]-segment.a[0])*t,
-   segment.a[1]+(segment.b[1]-segment.a[1])*t
+   s.a[0]+(s.b[0]-s.a[0])*t,
+   s.a[1]+(s.b[1]-s.a[1])*t
   ]);
  }
  return result;
@@ -198,7 +209,6 @@ levels.forEach(level=>{
   const cell=document.createElement("div");
   cell.className="cell";
   cell.textContent=number;
-
   cell.style.left=pos[0]+"%";
   cell.style.top=pos[1]+"%";
 
@@ -210,6 +220,5 @@ levels.forEach(level=>{
  });
 });
 </script>
-
 </body>
 </html>
