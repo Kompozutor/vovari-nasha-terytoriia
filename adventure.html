@@ -86,11 +86,49 @@ h1{color:#ffd879;font-size:22px}
  50%{box-shadow:0 0 28px #ff3510cc}
 }
 
-.realm img{
- display:block;
- width:100%;
- height:auto;
- cursor:zoom-in;
+/* 🌴 РУХ ЛИСТЯ — ДЖУНГЛІ */
+.realm[data-realm="jungle"] img{
+ animation:jungleMove 5s ease-in-out infinite;
+}
+
+@keyframes jungleMove{
+ 0%,100%{filter:saturate(1)}
+ 50%{filter:saturate(1.35) brightness(1.08)}
+}
+
+/* 🦁 ЗОЛОТЕ СЯЙВО — САФАРІ */
+.realm[data-realm="safari"] img{
+ animation:safariMove 4s ease-in-out infinite;
+}
+
+@keyframes safariMove{
+ 0%,100%{filter:sepia(0) brightness(1)}
+ 50%{filter:sepia(.22) brightness(1.16)}
+}
+
+/* 🌊 ХВИЛІ — МОРЕ */
+.realm[data-realm="sea"] img{
+ animation:seaMove 3.5s ease-in-out infinite;
+}
+
+@keyframes seaMove{
+ 0%,100%{filter:brightness(1) saturate(1)}
+ 50%{filter:brightness(1.2) saturate(1.4)}
+}
+
+/* 🌋 ЖАР — ВУЛКАН */
+.realm[data-realm="volcano"] img{
+ animation:volcanoMove 2s ease-in-out infinite;
+}
+
+@keyframes volcanoMove{
+ 0%,100%{filter:brightness(1) saturate(1)}
+ 50%{filter:brightness(1.25) saturate(1.5)}
+}
+
+/* Не вимикати анімацію для фішок */
+@media(prefers-reduced-motion:reduce){
+ .realm,.realm img{animation:none!important}
 }
 
 .token{
