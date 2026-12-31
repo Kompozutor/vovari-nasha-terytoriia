@@ -14,18 +14,12 @@ body{
 h1{font-size:21px;color:#ffd879}
 .subtitle{color:#ddd;margin-bottom:14px}
 .board{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:8px;
- max-width:1000px;
- margin:auto
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:8px;max-width:1000px;margin:auto
 }
 .realm{
- min-width:0;
- padding:5px;
- border:2px solid #ffffff66;
- border-radius:13px;
- overflow:hidden
+ min-width:0;padding:5px;border:2px solid #ffffff66;
+ border-radius:13px;overflow:hidden
 }
 .jungle{background:linear-gradient(145deg,#123d25,#397d38)}
 .safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
@@ -34,52 +28,25 @@ h1{font-size:21px;color:#ffd879}
 .realm h2{font-size:15px;margin:5px}
 .description{font-size:9px;margin:5px 0}
 .cells{
- position:relative;
- width:100%;
- height:260px;
- margin:5px auto
+ position:relative;width:100%;height:260px;margin:5px auto
 }
 .cell{
- position:absolute;
- width:9%;
- height:8%;
+ position:absolute;width:9%;height:8%;
  transform:translate(-50%,-50%);
- display:flex;
- align-items:center;
- justify-content:center;
- border-radius:5px;
- background:white;
- color:#171525;
- border:1px solid #555;
- font-size:9px;
- font-weight:bold;
+ display:flex;align-items:center;justify-content:center;
+ border-radius:5px;background:white;color:#171525;
+ border:1px solid #555;font-size:9px;font-weight:bold;
  z-index:1
 }
-.cell.card{
- background:#ffe36c;
- border:2px solid white
-}
+.cell.card{background:#ffe36c;border:2px solid white}
 .cell.card:after{
- content:"🃏";
- position:absolute;
- right:-5px;
- top:-9px;
- font-size:8px
+ content:"🃏";position:absolute;right:-5px;top:-9px;font-size:8px
 }
-.cell.start{
- background:#65e68b;
- border:2px solid white
-}
-.cell.finish{
- background:#ffb34e;
- border:2px solid white
-}
+.cell.start{background:#65e68b;border:2px solid white}
+.cell.finish{background:#ffb34e;border:2px solid white}
 .info{
- max-width:600px;
- margin:18px auto;
- padding:12px;
- background:#29243e;
- border-radius:12px
+ max-width:600px;margin:18px auto;padding:12px;
+ background:#29243e;border-radius:12px
 }
 @media(max-width:500px){
  body{padding:4px}
@@ -88,12 +55,7 @@ h1{font-size:21px;color:#ffd879}
  .realm h2{font-size:12px}
  .description{font-size:8px}
  .cells{height:190px}
- .cell{
-  width:9%;
-  height:8%;
-  font-size:6px;
-  border-radius:3px
- }
+ .cell{width:9%;height:8%;font-size:6px;border-radius:3px}
  .cell.card:after{font-size:6px;right:-4px;top:-7px}
 }
 </style>
@@ -104,7 +66,6 @@ h1{font-size:21px;color:#ffd879}
 <div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
 
 <div class="board">
-
 <section class="realm volcano">
 <h2>🌋 ВУЛКАН</h2>
 <div class="description">🔥 Каміння серед лави</div>
@@ -128,7 +89,6 @@ h1{font-size:21px;color:#ffd879}
 <div class="description">🐘 Слон і водяний струмінь</div>
 <div class="cells" id="safari"></div>
 </section>
-
 </div>
 
 <div class="info">
@@ -139,50 +99,65 @@ h1{font-size:21px;color:#ffd879}
 </div>
 
 <script>
-const skipped = new Set([8,17,26,35]);
-
-function createPositions(flipX=false,flipY=false){
- const positions=[];
-
- for(let row=0;row<7;row++){
-  const columns=[0,1,2,3,4,5,6,7,8];
-
-  if(row%2===1)columns.reverse();
-
-  for(const col of columns){
-   const original=row*9+col;
-
-   if(skipped.has(original))continue;
-
-   let x=8+col*10.5;
-   let y=8+row*14;
-
+function horizontalSnake(rows,cols,remove,flipX,flipY){
+ const points=[];
+ for(let r=0;r<rows;r++){
+  for(let k=0;k<cols;k++){
+   const c=r%2===0?k:cols-1-k;
+   const index=r*cols+k;
+   if(remove.includes(index))continue;
+   let x=7+c*86/(cols-1);
+   let y=8+r*84/(rows-1);
    if(flipX)x=100-x;
    if(flipY)y=100-y;
-
-   positions.push([x,y]);
+   points.push([x,y]);
   }
  }
+ return points;
+}
 
- return positions;
+function verticalSnake(rows,cols,remove,flipX,flipY){
+ const points=[];
+ for(let c=0;c<cols;c++){
+  for(let k=0;k<rows;k++){
+   const r=c%2===0?k:rows-1-k;
+   const index=c*rows+k;
+   if(remove.includes(index))continue;
+   let x=8+c*84/(cols-1);
+   let y=8+r*84/(rows-1);
+   if(flipX)x=100-x;
+   if(flipY)y=100-y;
+   points.push([x,y]);
+  }
+ }
+ return points;
 }
 
 const levels=[
- {id:"jungle",start:1,flipX:false,flipY:false},
- {id:"safari",start:60,flipX:false,flipY:true},
- {id:"sea",start:119,flipX:true,flipY:false},
- {id:"volcano",start:178,flipX:true,flipY:false}
+ {
+  id:"jungle",start:1,
+  path:horizontalSnake(7,9,[10,25,37,52],false,true)
+ },
+ {
+  id:"safari",start:60,
+  path:verticalSnake(8,8,[9,18,27,36,45],false,false)
+ },
+ {
+  id:"sea",start:119,
+  path:verticalSnake(8,8,[9,18,27,36,45],true,true)
+ },
+ {
+  id:"volcano",start:178,
+  path:verticalSnake(8,8,[10,19,28,37,46],true,true)
+ }
 ];
 
 levels.forEach(level=>{
  const board=document.getElementById(level.id);
- const positions=createPositions(level.flipX,level.flipY);
-
- positions.forEach((pos,index)=>{
+ level.path.forEach((pos,index)=>{
   const cell=document.createElement("div");
   cell.className="cell";
   cell.textContent=level.start+index;
-
   cell.style.left=pos[0]+"%";
   cell.style.top=pos[1]+"%";
 
@@ -194,6 +169,5 @@ levels.forEach(level=>{
  });
 });
 </script>
-
 </body>
 </html>
