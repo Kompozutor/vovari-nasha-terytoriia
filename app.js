@@ -36,7 +36,7 @@
     $("inside").classList.toggle("hidden", !show);
   }
 
-  // Створюємо елементи відновлення пароля
+  // Відновлення пароля
   const authPanel = $("auth");
 
   const forgotButton = document.createElement("button");
@@ -49,32 +49,20 @@
   const recoveryPanel = document.createElement("section");
   recoveryPanel.id = "recovery-panel";
   recoveryPanel.className = "hidden";
-
   recoveryPanel.innerHTML = `
     <h2>🔐 Відновлення пароля</h2>
     <p>Введи новий пароль для свого акаунта.</p>
     <form id="new-password-form">
-      <input
-        id="new-password"
-        type="password"
-        placeholder="Новий пароль"
-        minlength="6"
-        autocomplete="new-password"
-        required
-      >
-      <input
-        id="repeat-password"
-        type="password"
-        placeholder="Повтори новий пароль"
-        minlength="6"
-        autocomplete="new-password"
-        required
-      >
+      <input id="new-password" type="password"
+        placeholder="Новий пароль" minlength="6"
+        autocomplete="new-password" required>
+      <input id="repeat-password" type="password"
+        placeholder="Повтори новий пароль" minlength="6"
+        autocomplete="new-password" required>
       <button type="submit">ЗБЕРЕГТИ НОВИЙ ПАРОЛЬ</button>
     </form>
     <p id="recovery-message" aria-live="polite"></p>
   `;
-
   authPanel.appendChild(recoveryPanel);
 
   function showRecoveryForm() {
@@ -92,8 +80,10 @@
       return;
     }
 
-    if (email !== "arianabolog884@gmail.com" &&
-        email !== "loiskent460@gmail.com") {
+    if (
+      email !== "arianabolog884@gmail.com" &&
+      email !== "loiskent460@gmail.com"
+    ) {
       showMessage("auth-message", "Ця адреса не належить учасникам простору.");
       return;
     }
@@ -133,9 +123,7 @@
 
     showMessage("recovery-message", "Зберігаємо новий пароль...");
 
-    const { data, error } = await client.auth.updateUser({
-      password
-    });
+    const { data, error } = await client.auth.updateUser({ password });
 
     if (error) {
       showMessage("recovery-message", "Помилка: " + error.message);
@@ -149,6 +137,7 @@
     }
   });
 
+  // Завантаження щоденника
   async function loadDiary() {
     const list = $("diary-list");
     list.textContent = "Завантаження записів...";
@@ -189,11 +178,57 @@
         ? new Date(entry.created_at).toLocaleString("uk-UA")
         : "";
 
-      article.append(title, author, content, date);
+      // Кнопка видалення нотатки
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = "ВИДАЛИТИ";
+      deleteButton.style.display = "block";
+      deleteButton.style.marginTop = "12px";
+      deleteButton.style.background = "#8b354f";
+      deleteButton.style.color = "white";
+      deleteButton.style.border = "0";
+      deleteButton.style.borderRadius = "8px";
+      deleteButton.style.padding = "10px 16px";
+      deleteButton.style.cursor = "pointer";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!currentUser || !ALLOWED_USERS[currentUser.id]) {
+          showMessage("diary-message", "Спочатку увійди у свій акаунт.");
+          return;
+        }
+
+        const confirmed = confirm(
+          `Видалити нотатку «${entry.title || "Без назви"}»?`
+        );
+
+        if (!confirmed) return;
+
+        deleteButton.disabled = true;
+        deleteButton.textContent = "ВИДАЛЯЄМО...";
+
+        const { error } = await client
+          .from("diary_entries")
+          .delete()
+          .eq("id", entry.id)
+          .eq("space_id", SPACE_ID);
+
+        if (error) {
+          deleteButton.disabled = false;
+          deleteButton.textContent = "ВИДАЛИТИ";
+          showMessage("diary-message", "Помилка видалення: " + error.message);
+          return;
+        }
+
+        showMessage("diary-message", "Нотатку видалено! ❤️💙");
+        await loadDiary();
+      });
+
+      article.append(title, author, content, date, deleteButton);
       list.appendChild(article);
     });
   }
 
+  // Перевірка доступу
   async function checkAccess(user) {
     if (!user || !ALLOWED_USERS[user.id]) {
       await client.auth.signOut();
@@ -248,6 +283,7 @@
     await loadDiary();
   }
 
+  // Вхід
   $("login-form").addEventListener("submit", async event => {
     event.preventDefault();
 
@@ -269,6 +305,7 @@
     await checkAccess(data.user);
   });
 
+  // Вихід
   $("logout").addEventListener("click", async () => {
     const { error } = await client.auth.signOut();
 
@@ -282,6 +319,7 @@
     );
   });
 
+  // Створення нотатки
   $("diary-form").addEventListener("submit", async event => {
     event.preventDefault();
 
@@ -319,7 +357,7 @@
     await loadDiary();
   });
 
-  // Supabase повідомляє, коли користувач переходить за посиланням відновлення
+  // Відновлення сесії після перезавантаження
   client.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
       showRecoveryForm();
