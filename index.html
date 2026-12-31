@@ -126,31 +126,126 @@ function flipMemoryCard(index) {
         drawMemoryGame();
       },1000);
     }
-  }
+
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171525">
+<title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
+<meta name="description" content="Приватний спільний простір Вова та Арі.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link rel="stylesheet" href="style.css">
+<style>
+.hidden { display: none !important; }
+.auth-panel {
+  max-width: 440px; margin: 28px auto; padding: 24px;
+  background: #211d35; border: 1px solid #68456f;
+  border-radius: 20px; color: white; text-align: center;
 }
+.auth-panel input {
+  display: block; width: 100%; box-sizing: border-box;
+  margin: 12px 0; padding: 14px; border-radius: 10px;
+  border: 1px solid #75618a; background: #171525;
+  color: white; font-size: 16px;
+}
+.auth-panel button, .action-link {
+  display: inline-block; padding: 13px 22px;
+  border: 0; border-radius: 11px; background: #a34c83;
+  color: white; font-weight: bold; text-decoration: none;
+  cursor: pointer; font-size: 16px;
+}
+.private-panel {
+  margin: 24px 0; padding: 22px; border-radius: 18px;
+  background: #211d35; border: 1px solid #68456f;
+  color: white;
+}
+.member { display: inline-block; margin: 5px; padding: 8px 13px;
+  border-radius: 20px; background: #403451; }
+.diary-entry { padding: 13px; margin: 12px 0;
+  border-radius: 12px; background: #302943; }
+#diary-title, #diary-content {
+  display: block; box-sizing: border-box; width: 100%;
+  margin: 10px 0; padding: 12px; border-radius: 9px;
+  border: 1px solid #75618a; background: #171525; color: white;
+}
+#diary-content { min-height: 100px; }
+#auth-message, #diary-message { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main class="shell">
 
-startMemoryGame();
-</script>
+<header>
+  <div class="eyebrow">НАША СПІЛЬНА ІСТОРІЯ</div>
+  <h1>ВОВАРІ <span>—</span><br>НАША ТЕРИТОРІЯ</h1>
+  <p class="sub">Два серця. Один простір. Наша історія триває.</p>
+</header>
 
-
-  </section>
-<section style="margin:30px 0;padding:25px;background:#211d35;border:1px solid #68456f;border-radius:20px;color:white;text-align:center">
-  <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
-  <p>Два серця. Одна територія.</p>
-  <a href="games.html" style="display:inline-block;padding:15px 28px;background:#a34c83;color:white;border-radius:12px;text-decoration:none;font-weight:bold">
-    ВІДКРИТИ ІГРИ
-  </a>
+<section class="auth-panel" id="auth">
+  <h2>❤️💙 Вхід у наш простір</h2>
+  <p>Увійдіть зі своєю електронною поштою та паролем.</p>
+  <form id="login-form">
+    <input id="email" type="email" placeholder="Електронна пошта" required autocomplete="username">
+    <input id="password" type="password" placeholder="Пароль" required autocomplete="current-password">
+    <button type="submit">Увійти</button>
+  </form>
+  <p id="auth-message" role="status"></p>
 </section>
-  
-<footer>Створено з любов'ю для Вова та Арі · <span id="year"></span></footer>
+
+<div id="inside" class="hidden">
+
+  <section class="counter">
+    <div class="small">РАЗОМ ВІД 21.11.2025</div>
+    <div id="days" class="days">—</div>
+    <div class="small">днів нашої історії</div>
+  </section>
+
+  <section class="private-panel">
+    <h2 id="welcome-name">❤️ Наш простір 💙</h2>
+    <p>Тут живуть наші спогади, мрії, слова та маленькі перемоги.</p>
+    <p id="space-status">Перевіряємо доступ…</p>
+    <div id="members"></div>
+  </section>
+
+  <section class="private-panel">
+    <h2>📖 Наш спільний щоденник</h2>
+    <form id="diary-form">
+      <input id="diary-title" type="text" placeholder="Назва запису" required>
+      <textarea id="diary-content" placeholder="Напишіть щось одне одному..." required></textarea>
+      <button class="action-link" type="submit">Зберегти запис</button>
+    </form>
+    <p id="diary-message" role="status"></p>
+    <div id="diary-list"></div>
+  </section>
+
+  <section class="private-panel" style="text-align:center">
+    <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
+    <p>Два серця. Одна територія.</p>
+    <a class="action-link" href="games.html">ВІДКРИТИ ІГРИ</a>
+  </section>
+
+  <section style="text-align:center;margin:20px">
+    <button class="action-link" id="logout" type="button">Вийти з акаунта</button>
+  </section>
+
+</div>
+
+<footer>
+  Створено з любов'ю для Вова та Арі · <span id="year"></span>
+</footer>
+
 </main>
+
 <script>
-const start = new Date("2025-11-21T00:00:00+02:00");
+const startDate = new Date("2025-11-21T00:00:00+02:00");
 document.getElementById("days").textContent =
-Math.max(0, Math.floor((Date.now()-start.getTime())/86400000));
+  Math.max(0, Math.floor((Date.now() - startDate.getTime()) / 86400000));
 document.getElementById("year").textContent = new Date().getFullYear();
 </script>
-</body>
-  <script src="game-sync.js"></script>
-</html>
 
+<script src="app.js"></script>
+</body>
+</html>
