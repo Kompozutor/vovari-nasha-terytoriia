@@ -4,120 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ВОВАРІ — Подорож крізь стихії</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;padding:8px;background:#171525;color:white;
- font-family:Arial,sans-serif;text-align:center
-}
-h1{font-size:21px;color:#ffd879}
-.subtitle{color:#ddd;margin-bottom:14px}
-.board{
- display:grid;grid-template-columns:1fr 1fr;
- gap:8px;max-width:1000px;margin:auto
-}
-.realm{
- min-width:0;padding:5px;border:2px solid #ffffff66;
- border-radius:13px;overflow:hidden
-}
-.jungle{background:linear-gradient(145deg,#123d25,#397d38)}
-.safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
-.sea{background:linear-gradient(145deg,#075078,#21a9c5)}
-.volcano{background:linear-gradient(145deg,#451b20,#c34720)}
-.realm h2{font-size:15px;margin:5px}
-.description{font-size:9px;margin:5px 0}
-.cells{
- position:relative;width:100%;height:260px;margin:5px auto
-}
-.cell{
- position:absolute;width:9%;height:8%;
- transform:translate(-50%,-50%);
- display:flex;align-items:center;justify-content:center;
- border-radius:5px;background:white;color:#171525;
- border:1px solid #555;font-size:9px;font-weight:bold;
- z-index:1
-}
-.cell.card{background:#ffe36c;border:2px solid white}
-.cell.card:after{
- content:"🃏";position:absolute;right:-5px;top:-9px;font-size:8px
-}
-.cell.start{background:#65e68b;border:2px solid white}
-.cell.finish{background:#ffb34e;border:2px solid white}
-.info{
- max-width:600px;margin:18px auto;padding:12px;
- background:#29243e;border-radius:12px
-}
-@media(max-width:500px){
- body{padding:4px}
- .board{gap:5px}
- .realm{padding:3px}
- .realm h2{font-size:12px}
- .description{font-size:8px}
- .cells{height:190px}
- .cell{width:9%;height:8%;font-size:6px;border-radius:3px}
- .cell.card:after{font-size:6px;right:-4px;top:-7px}
-}
-</style>
-</head>
-<body>
-
-<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
-<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
-
-<div class="board">
-<section class="realm volcano">
-<h2>🌋 ВУЛКАН</h2>
-<div class="description">🔥 Каміння серед лави</div>
-<div class="cells" id="volcano"></div>
-</section>
-
-<section class="realm sea">
-<h2>🌊 МОРЕ</h2>
-<div class="description">🐠 Рибка та бульбашки</div>
-<div class="cells" id="sea"></div>
-</section>
-
-<section class="realm jungle">
-<h2>🌿 ДЖУНГЛІ</h2>
-<div class="description">🐍 Змія від хвоста до голови</div>
-<div class="cells" id="jungle"></div>
-</section>
-
-<section class="realm safari">
-<h2>🦁 САФАРІ</h2>
-<div class="description">🐘 Слон і водяний струмінь</div>
-<div class="cells" id="safari"></div>
-</section>
-</div>
-
-<div class="info">
-<p>Вов ❤️ — позиція: <b>1</b></p>
-<p>Арі 💙 — позиція: <b>1</b></p>
-<p>🃏 Кожна четверта клітинка — карткова.</p>
-<p>🏆 Перемога після клітинки 236.</p>
-</div>
-
-<script>
-function horizontalSnake(rows,cols,remove,flipX,flipY){
- const points=[];
- for(let r=0;r<rows;r++){
-  for(let k=0;k<cols;k++){
-   const c=r%2===0?k:cols-1-k;
-   const index=r*cols+k;
-   if(remove.includes(index))continue;
-   let x=7+c*86/(cols-1);
-   let y=8+r*84/(rows-1);
-   if(flipX)x=100-x;
-   if(flipY)y=100-y;
-
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171525">
-<title>ВОВАРІ — Наша пригода</title>
+
+<title>ВОВАРІ — Наша територія пригод</title>
 
 <style>
 * {
@@ -126,7 +15,7 @@ function horizontalSnake(rows,cols,remove,flipX,flipY){
 
 body {
   margin: 0;
-  padding: 12px;
+  padding: 10px;
   background: #171525;
   color: white;
   font-family: Arial, sans-serif;
@@ -140,23 +29,25 @@ h1 {
 }
 
 .subtitle {
-  margin-bottom: 18px;
   color: #ddd;
+  font-size: 14px;
+  margin-bottom: 18px;
 }
 
 .board {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  max-width: 1200px;
-  margin: auto;
 }
 
 .realm {
   min-width: 0;
   overflow: hidden;
   border: 2px solid #ffffff66;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #29243e;
 }
 
@@ -164,6 +55,7 @@ h1 {
   display: block;
   width: 100%;
   height: auto;
+  margin: 0;
   object-fit: contain;
 }
 
@@ -172,25 +64,17 @@ h1 {
   margin: 18px auto;
   padding: 14px;
   background: #29243e;
+  border: 1px solid #ffffff33;
   border-radius: 12px;
 }
 
 .info p {
-  margin: 7px;
+  margin: 8px 0;
 }
 
 @media (max-width: 500px) {
   body {
     padding: 5px;
-  }
-
-  .board {
-    gap: 5px;
-  }
-
-  .realm {
-    border-width: 1px;
-    border-radius: 6px;
   }
 
   h1 {
@@ -200,42 +84,71 @@ h1 {
   .subtitle {
     font-size: 12px;
   }
+
+  .board {
+    gap: 5px;
+  }
+
+  .realm {
+    border-width: 1px;
+    border-radius: 7px;
+  }
+
+  .info {
+    font-size: 13px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
-<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+<header>
+  <h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+  <div class="subtitle">
+    ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА
+  </div>
+</header>
 
 <main class="board">
 
+  <!-- ВЕРХНІЙ ЛІВИЙ РІВЕНЬ -->
   <section class="realm">
-    <img src="volcano.jpg" alt="Рівень Вулкан">
+    <img
+      src="./volcano.jpg"
+      alt="Вулкан — кам'яна доріжка серед лави">
   </section>
 
+  <!-- ВЕРХНІЙ ПРАВИЙ РІВЕНЬ -->
   <section class="realm">
-    <img src="sea.jpg" alt="Рівень Море">
+    <img
+      src="./sea.jpg"
+      alt="Море — рибка та бульбашкова доріжка">
   </section>
 
+  <!-- НИЖНІЙ ЛІВИЙ РІВЕНЬ -->
   <section class="realm">
-    <img src="jungle.jpg" alt="Рівень Джунглі">
+    <img
+      src="./jungle.jpg"
+      alt="Джунглі — зелена змія та карткові клітинки">
   </section>
 
+  <!-- НИЖНІЙ ПРАВИЙ РІВЕНЬ -->
   <section class="realm">
-    <img src="safari.jpg" alt="Рівень Сафарі">
+    <img
+      src="./safari.jpg"
+      alt="Сафарі — слон та помаранчеві карткові клітинки">
   </section>
 
 </main>
 
-<div class="info">
+<footer class="info">
   <p>❤️ Вов — гравець 1</p>
   <p>💙 Арі — гравець 2</p>
-  <p>🃏 Карткові клітинки позначені кольорами на малюнках.</p>
-  <p>🏆 Фініш — клітинка 236.</p>
-</div>
+  <p>🎲 Попереду — кубики та спільні ходи.</p>
+  <p>🃏 На кольорових кружечках чекатимуть картки.</p>
+  <p>🏆 Мета — пройти всі чотири стихії!</p>
+</footer>
 
 </body>
 </html>
-
