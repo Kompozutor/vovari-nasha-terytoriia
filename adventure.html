@@ -271,5 +271,28 @@ try{
 }
 })();
 </script>
+ <script>
+document.querySelectorAll('.realm img').forEach(img => {
+  img.style.cursor = 'zoom-in';
+
+  img.addEventListener('click', () => {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `
+      position:fixed;inset:0;background:#090812;
+      z-index:99999;display:flex;align-items:center;
+      justify-content:center;padding:8px;
+    `;
+
+    const enlarged = document.createElement('img');
+    enlarged.src = img.src;
+    enlarged.style.cssText =
+      'max-width:100%;max-height:100%;object-fit:contain';
+
+    overlay.appendChild(enlarged);
+    overlay.onclick = () => overlay.remove();
+    document.body.appendChild(overlay);
+  });
+});
+ </script>
 </body>
 </html>
