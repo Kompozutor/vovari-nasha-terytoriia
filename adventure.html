@@ -3,66 +3,61 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ВОВАРІ — Подорож крізь 4 стихії</title>
+<title>ВОВАРІ — Подорож крізь стихії</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:12px;
- background:#171525;color:white;
+ margin:0;padding:12px;background:#171525;color:white;
  font-family:Arial,sans-serif;text-align:center
 }
-h1{font-size:23px;color:#ffd879}
-.subtitle{color:#ddd;margin-bottom:15px}
+h1{font-size:22px;color:#ffd879}
+.subtitle{margin-bottom:15px;color:#ddd}
 .board{
  display:grid;grid-template-columns:1fr 1fr;
- gap:8px;max-width:900px;margin:auto;
+ gap:8px;max-width:1000px;margin:auto
 }
 .realm{
- min-width:0;min-height:280px;
- padding:9px;border:3px solid #fff5;
- border-radius:14px;
- overflow:hidden;
+ min-width:0;padding:9px;border:3px solid #ffffff55;
+ border-radius:14px;overflow:hidden
 }
 .jungle{background:linear-gradient(145deg,#123d25,#397d38)}
 .safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
 .sea{background:linear-gradient(145deg,#075078,#21a9c5)}
 .volcano{background:linear-gradient(145deg,#451b20,#c34720)}
 .realm h2{font-size:17px;margin:4px}
-.description{font-size:12px;margin:5px 0 10px}
+.description{font-size:11px;margin:5px 0}
 .cells{
- display:grid;
- grid-template-columns:repeat(7,minmax(0,1fr));
- gap:3px;
+ position:relative;width:100%;height:260px;
+ margin:8px auto 2px
 }
 .cell{
- aspect-ratio:1;
+ position:absolute;width:8%;height:10%;
+ transform:translate(-50%,-50%);
  display:flex;align-items:center;justify-content:center;
- border-radius:5px;background:#ffffffd9;
- color:#171525;font-weight:bold;font-size:11px;
- position:relative;
+ border-radius:6px;background:#fff;color:#171525;
+ font-size:10px;font-weight:bold;
+ border:1px solid #555;
 }
 .cell.card{
- background:#ffe36c;
- outline:2px solid #fff;
+ background:#ffe36c;border:2px solid white;
 }
 .cell.card:after{
- content:"🃏";position:absolute;
- right:-2px;top:-5px;font-size:9px
+ content:"🃏";position:absolute;right:-5px;top:-8px;
+ font-size:9px
 }
-.cell.start{background:#65e68b}
-.cell.finish{background:#ffb34e}
+.cell.start{background:#65e68b;border:2px solid white}
+.cell.finish{background:#ffb34e;border:2px solid white}
 .info{
- max-width:600px;margin:18px auto;
- padding:14px;background:#29243e;
- border-radius:12px
+ max-width:600px;margin:18px auto;padding:14px;
+ background:#29243e;border-radius:12px
 }
-@media(max-width:420px){
- body{padding:6px}
- .realm{padding:5px;min-height:220px}
- .realm h2{font-size:14px}
- .description{font-size:10px}
- .cell{font-size:9px}
- .cells{gap:2px}
+@media(max-width:500px){
+ body{padding:5px}
+ .realm{padding:4px}
+ .realm h2{font-size:13px}
+ .description{font-size:9px}
+ .cells{height:190px}
+ .cell{font-size:7px;width:9%;height:10%}
 }
 </style>
 </head>
@@ -73,62 +68,129 @@ h1{font-size:23px;color:#ffd879}
 
 <div class="board">
 
- <section class="realm volcano">
-  <h2>🌋 ВУЛКАН</h2>
-  <div class="description">🔥 Каміння серед лави</div>
-  <div class="cells" id="volcano"></div>
- </section>
+<section class="realm volcano">
+<h2>🌋 ВУЛКАН</h2>
+<div class="description">🔥 Каміння серед лави</div>
+<div class="cells" id="volcano"></div>
+</section>
 
- <section class="realm sea">
-  <h2>🌊 МОРЕ</h2>
-  <div class="description">🐠 Рибка та бульбашки</div>
-  <div class="cells" id="sea"></div>
- </section>
+<section class="realm sea">
+<h2>🌊 МОРЕ</h2>
+<div class="description">🐠 Рибка та бульбашки</div>
+<div class="cells" id="sea"></div>
+</section>
 
- <section class="realm jungle">
-  <h2>🌿 ДЖУНГЛІ</h2>
-  <div class="description">🐍 Змія — від хвоста до голови</div>
-  <div class="cells" id="jungle"></div>
- </section>
+<section class="realm jungle">
+<h2>🌿 ДЖУНГЛІ</h2>
+<div class="description">🐍 Змія від хвоста до голови</div>
+<div class="cells" id="jungle"></div>
+</section>
 
- <section class="realm safari">
-  <h2>🦁 САФАРІ</h2>
-  <div class="description">🐘 Слон і хобот із водою</div>
-  <div class="cells" id="safari"></div>
- </section>
+<section class="realm safari">
+<h2>🦁 САФАРІ</h2>
+<div class="description">🐘 Слон і водяний струмінь</div>
+<div class="cells" id="safari"></div>
+</section>
 
 </div>
 
 <div class="info">
- <div>Вов ❤️ — позиція: <b>1</b></div>
- <div>Арі 💙 — позиція: <b>1</b></div>
- <p>🃏 Кожна четверта клітинка — карткова.</p>
- <p>🏆 Перемога після проходження 236-ї клітинки.</p>
+<p>Вов ❤️ — позиція: <b>1</b></p>
+<p>Арі 💙 — позиція: <b>1</b></p>
+<p>🃏 Кожна четверта клітинка — карткова.</p>
+<p>🏆 Перемога після виходу за клітинку 236.</p>
 </div>
 
 <script>
 const levels=[
- {id:"jungle",start:1,end:59},
- {id:"safari",start:60,end:118},
- {id:"sea",start:119,end:177},
- {id:"volcano",start:178,end:236}
+{
+ id:"jungle",start:1,
+ path:[
+ [8,90],[92,90],[92,76],[8,76],
+ [8,62],[92,62],[92,48],[8,48],
+ [8,34],[92,34],[92,20],[8,20],[8,10],[92,10]
+ ]
+},
+{
+ id:"safari",start:60,
+ path:[
+ [8,10],[8,25],[22,25],[22,40],
+ [8,40],[8,55],[92,55],[92,40],
+ [78,40],[78,25],[92,25],[92,10]
+ ]
+},
+{
+ id:"sea",start:119,
+ path:[
+ [92,90],[92,75],[78,75],[78,60],
+ [92,60],[92,45],[8,45],[8,60],
+ [22,60],[22,75],[8,75],[8,90]
+ ]
+},
+{
+ id:"volcano",start:178,
+ path:[
+ [92,90],[92,76],[70,76],[70,62],
+ [90,62],[90,48],[10,48],[10,34],
+ [90,34],[90,20],[10,20],[10,90],[8,90]
+ ]
+}
 ];
+
+function makeRoute(points,count){
+ const segments=[];
+ let total=0;
+
+ for(let i=0;i<points.length-1;i++){
+  const a=points[i],b=points[i+1];
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  segments.push({a,b,length,start:total});
+  total+=length;
+ }
+
+ const result=[];
+
+ for(let n=0;n<count;n++){
+  const distance=total*n/(count-1);
+  let segment=segments[segments.length-1];
+
+  for(const s of segments){
+   if(distance<=s.start+s.length){
+    segment=s;
+    break;
+   }
+  }
+
+  const t=segment.length===0?0:
+   (distance-segment.start)/segment.length;
+
+  result.push([
+   segment.a[0]+(segment.b[0]-segment.a[0])*t,
+   segment.a[1]+(segment.b[1]-segment.a[1])*t
+  ]);
+ }
+ return result;
+}
 
 levels.forEach(level=>{
  const board=document.getElementById(level.id);
+ const positions=makeRoute(level.path,59);
 
- for(let n=level.start;n<=level.end;n++){
-  const local=n-level.start+1;
+ positions.forEach((pos,index)=>{
+  const number=level.start+index;
   const cell=document.createElement("div");
   cell.className="cell";
-  cell.textContent=n;
+  cell.textContent=number;
 
-  if(local%4===0)cell.classList.add("card");
-  if(n===1)cell.classList.add("start");
-  if(n===236)cell.classList.add("finish");
+  cell.style.left=pos[0]+"%";
+  cell.style.top=pos[1]+"%";
+
+  if((index+1)%4===0)cell.classList.add("card");
+  if(index===0)cell.classList.add("start");
+  if(index===58)cell.classList.add("finish");
 
   board.appendChild(cell);
- }
+ });
 });
 </script>
 
