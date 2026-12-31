@@ -2,250 +2,179 @@
 <!doctype html>
 <html lang="uk">
 <head>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171525">
+  <title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
+  <meta name="description" content="Приватний спільний простір Вова та Арі.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171525">
-<title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
-<meta name="description" content="Приватний спільний простір Вова та Арі. Два серця. Одна історія.">
-<meta name="google-site-verification" content="1Bzb1VPhhXrFJutM32m--A5Q39kGkBGm_6tCOUsWs-Q">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main class="shell">
-<header>
-<div class="eyebrow">НАША СПІЛЬНА ІСТОРІЯ</div>
-<h1>ВОВАРІ <span>—</span><br>НАША ТЕРИТОРІЯ</h1>
-<p class="sub">Два серця. Один простір. Наша історія триває.</p>
-</header>
-
-<section class="counter">
-<div class="small">РАЗОМ ВІД 21.11.2025</div>
-<div id="days" class="days">—</div>
-<div class="small">днів нашої історії</div>
-</section>
-
-<section class="panel">
-<h2>❤️ Наш простір 💙</h2>
-<p>Тут живуть наші спогади, мрії, слова та маленькі перемоги.</p>
-<p>Вов і Арі — дві частини однієї історії.</p>
-</section>
-
-
-
-</section>
-
-<script>
-const memorySymbols = ["❤️","⭐","💌","💙","🌹","🐻"];
-let memoryCards = [];
-let memoryOpened = [];
-let memoryMatched = [];
-let memoryTurn = "Вов";
-let memoryScores = {"Вов":0,"Арі":0};
-let memoryLocked = false;
-
-function startMemoryGame() {
-  memoryCards = [...memorySymbols,...memorySymbols]
-    .sort(() => Math.random() - 0.5);
-  memoryOpened = [];
-  memoryMatched = [];
-  memoryTurn = "Вов";
-  memoryScores = {"Вов":0,"Арі":0};
-  memoryLocked = false;
-  document.getElementById("game-message").textContent =
-    "Знайдіть усі однакові пари!";
-  drawMemoryGame();
-}
-
-function drawMemoryGame() {
-  document.getElementById("game-turn").textContent =
-    "Хід: " + memoryTurn;
-  document.getElementById("vov-score").textContent =
-    memoryScores["Вов"];
-  document.getElementById("ari-score").textContent =
-    memoryScores["Арі"];
-
-  const board = document.getElementById("memory-board");
-  board.innerHTML = "";
-
-  memoryCards.forEach((symbol,index) => {
-    const card = document.createElement("button");
-    card.textContent =
-      memoryMatched.includes(index) || memoryOpened.includes(index)
-        ? symbol : "❔";
-    card.style.cssText =
-      "aspect-ratio:1;border:0;border-radius:12px;background:" +
-      (memoryMatched.includes(index) ? "#285a48" : "#35436c") +
-      ";color:white;font-size:28px;cursor:pointer";
-    card.disabled =
-      memoryMatched.includes(index) ||
-      memoryOpened.includes(index) || memoryLocked;
-    card.onclick = () => flipMemoryCard(index);
-    board.appendChild(card);
-  });
-}
-
-function flipMemoryCard(index) {
-  if (memoryLocked || memoryOpened.length >= 2) return;
-
-  memoryOpened.push(index);
-  drawMemoryGame();
-
-  if (memoryOpened.length === 2) {
-    memoryLocked = true;
-    const [a,b] = memoryOpened;
-
-    if (memoryCards[a] === memoryCards[b]) {
-      memoryMatched.push(a,b);
-      memoryScores[memoryTurn]++;
-
-      document.getElementById("game-message").textContent =
-        "Є пара! Молодець, " + memoryTurn + "! ❤️";
-
-      memoryOpened = [];
-      memoryLocked = false;
-
-      if (memoryMatched.length === memoryCards.length) {
-        document.getElementById("game-message").textContent =
-          memoryScores["Вов"] > memoryScores["Арі"]
-            ? "Переміг Вов! ❤️"
-            : memoryScores["Арі"] > memoryScores["Вов"]
-            ? "Перемогла Арі! 💙"
-            : "Нічия! ❤️💙";
-      }
-      drawMemoryGame();
-    } else {
-      document.getElementById("game-message").textContent =
-        "Не збіглися! Наступний хід іншого гравця.";
-
-      setTimeout(() => {
-        memoryOpened = [];
-        memoryTurn = memoryTurn === "Вов" ? "Арі" : "Вов";
-        memoryLocked = false;
-        drawMemoryGame();
-      },1000);
+  <style>
+    .hidden { display: none !important; }
+    .auth-panel, .private-panel {
+      margin: 24px 0;
+      padding: 24px;
+      border-radius: 20px;
+      background: #211d35;
+      border: 1px solid #68456f;
+      color: white;
     }
-
-<!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171525">
-<title>ВОВАРІ — НАША ТЕРИТОРІЯ</title>
-<meta name="description" content="Приватний спільний простір Вова та Арі.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<link rel="stylesheet" href="style.css">
-<style>
-.hidden { display: none !important; }
-.auth-panel {
-  max-width: 440px; margin: 28px auto; padding: 24px;
-  background: #211d35; border: 1px solid #68456f;
-  border-radius: 20px; color: white; text-align: center;
-}
-.auth-panel input {
-  display: block; width: 100%; box-sizing: border-box;
-  margin: 12px 0; padding: 14px; border-radius: 10px;
-  border: 1px solid #75618a; background: #171525;
-  color: white; font-size: 16px;
-}
-.auth-panel button, .action-link {
-  display: inline-block; padding: 13px 22px;
-  border: 0; border-radius: 11px; background: #a34c83;
-  color: white; font-weight: bold; text-decoration: none;
-  cursor: pointer; font-size: 16px;
-}
-.private-panel {
-  margin: 24px 0; padding: 22px; border-radius: 18px;
-  background: #211d35; border: 1px solid #68456f;
-  color: white;
-}
-.member { display: inline-block; margin: 5px; padding: 8px 13px;
-  border-radius: 20px; background: #403451; }
-.diary-entry { padding: 13px; margin: 12px 0;
-  border-radius: 12px; background: #302943; }
-#diary-title, #diary-content {
-  display: block; box-sizing: border-box; width: 100%;
-  margin: 10px 0; padding: 12px; border-radius: 9px;
-  border: 1px solid #75618a; background: #171525; color: white;
-}
-#diary-content { min-height: 100px; }
-#auth-message, #diary-message { overflow-wrap: anywhere; }
-</style>
+    .auth-panel input, .private-panel input,
+    .private-panel textarea {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px 0;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid #77658b;
+      background: #171525;
+      color: white;
+      font: inherit;
+    }
+    .auth-panel button, .private-panel button {
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 10px;
+      background: #a34c83;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .member {
+      display: inline-block;
+      margin: 5px;
+      padding: 8px 14px;
+      border-radius: 20px;
+      background: #35436c;
+      color: white;
+    }
+    .diary-entry {
+      margin: 14px 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: #302943;
+      overflow-wrap: anywhere;
+    }
+    #auth-message, #diary-message {
+      color: #ffd2df;
+      overflow-wrap: anywhere;
+    }
+  </style>
 </head>
 <body>
 <main class="shell">
 
-<header>
-  <div class="eyebrow">НАША СПІЛЬНА ІСТОРІЯ</div>
-  <h1>ВОВАРІ <span>—</span><br>НАША ТЕРИТОРІЯ</h1>
-  <p class="sub">Два серця. Один простір. Наша історія триває.</p>
-</header>
-
-<section class="auth-panel" id="auth">
-  <h2>❤️💙 Вхід у наш простір</h2>
-  <p>Увійдіть зі своєю електронною поштою та паролем.</p>
-  <form id="login-form">
-    <input id="email" type="email" placeholder="Електронна пошта" required autocomplete="username">
-    <input id="password" type="password" placeholder="Пароль" required autocomplete="current-password">
-    <button type="submit">Увійти</button>
-  </form>
-  <p id="auth-message" role="status"></p>
-</section>
-
-<div id="inside" class="hidden">
+  <header>
+    <div class="eyebrow">НАША СПІЛЬНА ІСТОРІЯ</div>
+    <h1>ВОВАРІ <span>—</span><br>НАША ТЕРИТОРІЯ</h1>
+    <p class="sub">Два серця. Один простір. Наша історія триває.</p>
+  </header>
 
   <section class="counter">
     <div class="small">РАЗОМ ВІД 21.11.2025</div>
-    <div id="days" class="days">—</div>
+    <div id="days" class="days">405</div>
     <div class="small">днів нашої історії</div>
   </section>
 
-  <section class="private-panel">
-    <h2 id="welcome-name">❤️ Наш простір 💙</h2>
+  <section class="panel">
+    <h2>❤️ Наш простір 💙</h2>
     <p>Тут живуть наші спогади, мрії, слова та маленькі перемоги.</p>
-    <p id="space-status">Перевіряємо доступ…</p>
-    <div id="members"></div>
+    <p>Вов і Арі — дві частини однієї історії.</p>
   </section>
 
-  <section class="private-panel">
-    <h2>📖 Наш спільний щоденник</h2>
-    <form id="diary-form">
-      <input id="diary-title" type="text" placeholder="Назва запису" required>
-      <textarea id="diary-content" placeholder="Напишіть щось одне одному..." required></textarea>
-      <button class="action-link" type="submit">Зберегти запис</button>
+  <section id="auth" class="auth-panel">
+    <h2>🔐 Вхід у наш простір</h2>
+    <p>Увійти можуть лише Вов і Арі.</p>
+
+    <form id="login-form">
+      <input
+        id="email"
+        type="email"
+        placeholder="Електронна пошта"
+        autocomplete="username"
+        required
+      >
+      <input
+        id="password"
+        type="password"
+        placeholder="Пароль"
+        autocomplete="current-password"
+        required
+      >
+      <button type="submit">УВІЙТИ</button>
     </form>
-    <p id="diary-message" role="status"></p>
-    <div id="diary-list"></div>
+
+    <p id="auth-message" aria-live="polite"></p>
   </section>
 
-  <section class="private-panel" style="text-align:center">
+  <section id="inside" class="private-panel hidden">
+    <h2 id="welcome-name">❤️ Наш простір 💙</h2>
+    <p id="space-status">Перевірка доступу...</p>
+
+    <div id="members"></div>
+
+    <hr>
+
+    <h2>📖 Наш спільний щоденник</h2>
+
+    <form id="diary-form">
+      <input
+        id="diary-title"
+        type="text"
+        placeholder="Назва запису"
+        maxlength="120"
+        required
+      >
+      <textarea
+        id="diary-content"
+        placeholder="Напишіть щось одне одному..."
+        rows="5"
+        required
+      ></textarea>
+      <button type="submit">ЗБЕРЕГТИ ЗАПИС</button>
+    </form>
+
+    <p id="diary-message" aria-live="polite"></p>
+    <div id="diary-list">Завантаження щоденника...</div>
+
+    <hr>
+
     <h2>🎮 НАШІ ІГРИ ❤️💙</h2>
     <p>Два серця. Одна територія.</p>
-    <a class="action-link" href="games.html">ВІДКРИТИ ІГРИ</a>
+    <a href="games.html">ВІДКРИТИ ІГРИ</a>
+
+    <p>
+      <button id="logout" type="button">ВИЙТИ З АКАУНТА</button>
+    </p>
   </section>
 
-  <section style="text-align:center;margin:20px">
-    <button class="action-link" id="logout" type="button">Вийти з акаунта</button>
-  </section>
-
-</div>
-
-<footer>
-  Створено з любов'ю для Вова та Арі · <span id="year"></span>
-</footer>
+  <footer>
+    Створено з любов'ю для Вова та Арі ·
+    <span id="year"></span>
+  </footer>
 
 </main>
 
 <script>
-const startDate = new Date("2025-11-21T00:00:00+02:00");
-document.getElementById("days").textContent =
-  Math.max(0, Math.floor((Date.now() - startDate.getTime()) / 86400000));
-document.getElementById("year").textContent = new Date().getFullYear();
+  const beginning = new Date("2025-11-21T00:00:00+02:00");
+
+  function updateCounter() {
+    const now = new Date();
+    const days = Math.max(
+      0,
+      Math.floor((now.getTime() - beginning.getTime()) / 86400000)
+    );
+    document.getElementById("days").textContent =
+      days.toLocaleString("uk-UA");
+    document.getElementById("year").textContent =
+      now.getFullYear();
+  }
+
+  updateCounter();
 </script>
 
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
