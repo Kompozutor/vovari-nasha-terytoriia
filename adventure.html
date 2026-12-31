@@ -431,7 +431,7 @@ function placeToken(player,position){
 
  const offset=player==="Vov"?-2:2;
 
- token.style.left=point[0]+"%";
+ token.style.left=(point[0]-2)+"%";
  token.style.top=(point[1]+offset)+"%";
 
  realm.appendChild(token);
