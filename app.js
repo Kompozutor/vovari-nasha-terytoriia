@@ -11,22 +11,28 @@
     "5b04b7a6-0c46-4189-9cee-3f56f58663ad": "Вов"
   };
 
+  const $ = id => document.getElementById(id);
+
+  if (!window.supabase || !SUPABASE_URL || !SUPABASE_KEY) {
+    alert("Не вдалося підключити Supabase. Перевір config.js.");
+    return;
+  }
+
   const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
 
-  const $ = id => document.getElementById(id);
-
   let currentUser = null;
-
-  function message(id, text) {
-    $(id).textContent = text;
-  }
 
   function showPrivateArea(show) {
     $("auth").classList.toggle("hidden", show);
     $("inside").classList.toggle("hidden", !show);
+  }
+
+  function showMessage(id, text) {
+    const element = $(id);
+    if (element) element.textContent = text;
   }
 
   async function loadDiary() {
@@ -40,7 +46,7 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      list.textContent = "Не вдалося завантажити щоденник.";
+      list.textContent = "Помилка щоденника: " + error.message;
       return;
     }
 
@@ -55,21 +61,22 @@
       const article = document.createElement("article");
       article.className = "diary-entry";
 
-      const heading = document.createElement("h3");
-      heading.textContent = entry.title;
+      const title = document.createElement("h3");
+      title.textContent = entry.title || "Без назви";
 
       const author = document.createElement("small");
       author.textContent =
         ALLOWED_USERS[entry.user_id] || "Учасник";
 
       const content = document.createElement("p");
-      content.textContent = entry.content;
+      content.textContent = entry.content || "";
 
       const date = document.createElement("small");
-      date.textContent = new Date(entry.created_at)
-        .toLocaleString("uk-UA");
+      date.textContent = entry.created_at
+        ? new Date(entry.created_at).toLocaleString("uk-UA")
+        : "";
 
-      article.append(heading, author, content, date);
+      article.append(title, author, content, date);
       list.appendChild(article);
     });
   }
@@ -79,7 +86,7 @@
       await client.auth.signOut();
       currentUser = null;
       showPrivateArea(false);
-      message("auth-message", "Цей акаунт не має доступу до простору.");
+      showMessage("auth-message", "Цей акаунт не має доступу.");
       return;
     }
 
@@ -88,11 +95,25 @@
       .select("user_id,display_name,role")
       .eq("space_id", SPACE_ID);
 
-    if (error || !data || !data.some(member => member.user_id === user.id)) {
+    if (error) {
+      currentUser = null;
+      showPrivateArea(false);
+      showMessage(
+        "auth-message",
+        "Помилка перевірки доступу: " + error.message
+      );
+      return;
+    }
+
+    const isMember = data?.some(
+      member => member.user_id === user.id
+    );
+
+    if (!isMember) {
       await client.auth.signOut();
       currentUser = null;
       showPrivateArea(false);
-      message("auth-message", "Не вдалося підтвердити членство у просторі.");
+      showMessage("auth-message", "Тебе немає серед учасників простору.");
       return;
     }
 
@@ -112,7 +133,7 @@
       const item = document.createElement("span");
       item.className = "member";
       item.textContent =
-        ALLOWED_USERS[member.user_id] || member.display_name;
+        ALLOWED_USERS[member.user_id] || member.display_name || "Учасник";
       members.appendChild(item);
     });
 
@@ -125,7 +146,7 @@
     const email = $("email").value.trim().toLowerCase();
     const password = $("password").value;
 
-    message("auth-message", "Перевіряємо вхід...");
+    showMessage("auth-message", "Перевіряємо вхід...");
 
     const { data, error } = await client.auth.signInWithPassword({
       email,
@@ -133,7 +154,7 @@
     });
 
     if (error) {
-      message("auth-message", "Помилка входу. Перевір пошту та пароль.");
+      showMessage("auth-message", "Помилка входу: " + error.message);
       return;
     }
 
@@ -141,27 +162,35 @@
   });
 
   $("logout").addEventListener("click", async () => {
-    await client.auth.signOut();
+    const { error } = await client.auth.signOut();
+
     currentUser = null;
     showPrivateArea(false);
     $("password").value = "";
-    message("auth-message", "Ти вийшов із простору.");
+
+    showMessage(
+      "auth-message",
+      error ? "Помилка виходу: " + error.message : "Ти вийшов із простору."
+    );
   });
 
   $("diary-form").addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!currentUser || !ALLOWED_USERS[currentUser.id]) {
-      message("diary-message", "Спочатку увійди у свій акаунт.");
+      showMessage("diary-message", "Спочатку увійди у свій акаунт.");
       return;
     }
 
     const title = $("diary-title").value.trim();
     const content = $("diary-content").value.trim();
 
-    if (!title || !content) return;
+    if (!title || !content) {
+      showMessage("diary-message", "Заповни назву та текст запису.");
+      return;
+    }
 
-    message("diary-message", "Зберігаємо запис...");
+    showMessage("diary-message", "Зберігаємо запис...");
 
     const { error } = await client
       .from("diary_entries")
@@ -173,36 +202,30 @@
       });
 
     if (error) {
-      message("diary-message", "Не вдалося зберегти запис: " + error.message);
+      showMessage("diary-message", "Помилка збереження: " + error.message);
       return;
     }
 
     $("diary-form").reset();
-    message("diary-message", "Запис збережено! ❤️💙");
+    showMessage("diary-message", "Запис збережено! ❤️💙");
+
     await loadDiary();
   });
 
-  client.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" && session?.user) {
-      checkAccess(session.user);
-    }
+  async function restoreSession() {
+    showPrivateArea(false);
 
-    if (event === "SIGNED_OUT") {
-      currentUser = null;
-      showPrivateArea(false);
-    }
-  });
+    const { data, error } = await client.auth.getSession();
 
-  client.auth.getSession().then(({ data, error }) => {
     if (error) {
-      message("auth-message", "Не вдалося перевірити сесію.");
+      showMessage("auth-message", "Помилка перевірки сесії: " + error.message);
       return;
     }
 
     if (data.session?.user) {
-      checkAccess(data.session.user);
+      await checkAccess(data.session.user);
     }
-  });
+  }
 
-  showPrivateArea(false);
+  restoreSession();
 })();
