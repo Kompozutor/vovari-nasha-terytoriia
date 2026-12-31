@@ -6,167 +6,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171525">
 <title>ВОВАРІ — Подорож крізь 4 стихії</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- padding:10px;
- background:#171525;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
-}
-
+body{margin:0;padding:10px;background:#171525;color:white;font-family:Arial,sans-serif;text-align:center}
 h1{color:#ffd879;font-size:22px}
 .subtitle{color:#ddd;margin-bottom:14px}
-
-.board{
- width:100%;
- max-width:1100px;
- margin:auto;
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
-}
-
-.realm{
- position:relative;
- min-width:0;
- overflow:hidden;
- border:2px solid #ffffff66;
- border-radius:12px;
- background:#29243e;
-}
-
-.realm img{
- display:block;
- width:100%;
- height:auto;
- cursor:zoom-in;
-}
-
-.token-layer{
- position:absolute;
- inset:0;
- z-index:10;
- pointer-events:none;
- display:block;
-}
-
-.token{
- position:absolute;
- width:34px;
- height:34px;
- border:3px solid white;
- border-radius:50%;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:14px;
- font-weight:bold;
- color:white;
- transform:translate(-50%,-50%);
- box-shadow:0 2px 10px #000;
- z-index:20;
- visibility:visible;
- opacity:1;
-}
-
+.board{width:100%;max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.realm{position:relative;min-width:0;overflow:hidden;border:2px solid #ffffff66;border-radius:12px;background:#29243e}
+.realm img{display:block;width:100%;height:auto;cursor:zoom-in}
+.token{position:absolute;width:30px;height:30px;border:3px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:white;transform:translate(-50%,-50%);box-shadow:0 2px 10px #000;z-index:20;pointer-events:none}
 .token.vov{background:#167bff}
 .token.ari{background:#e52d55}
-
-.panel{
- width:100%;
- max-width:700px;
- margin:10px auto 16px;
- padding:14px;
- background:#29243e;
- border:1px solid #ffffff44;
- border-radius:14px;
-}
-
-.panel h2{
- margin:4px 0 12px;
- color:#ffd879;
- font-size:20px;
-}
-
-.dice{
- font-size:42px;
- margin:8px;
- min-height:54px;
-}
-
-#turnText{
- font-size:17px;
- font-weight:bold;
- margin:8px;
-}
-
-button{
- display:block;
- width:100%;
- max-width:420px;
- margin:9px auto;
- padding:14px 18px;
- background:#ffd879;
- color:#171525;
- border:0;
- border-radius:10px;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-
-button:disabled{
- opacity:.4;
- cursor:not-allowed;
-}
-
-button.newgame{
- background:#e9e4ff;
-}
-
-.players{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:14px;
-}
-
-.player{
- padding:12px;
- border-radius:10px;
- background:#171525;
- border:2px solid #ffffff33;
-}
-
-.player strong{
- display:block;
- font-size:19px;
- margin-bottom:8px;
-}
-
-.position{
- font-size:26px;
- color:#ffd879;
-}
-
-.small{
- font-size:12px;
- color:#bbb;
- line-height:1.5;
-}
-
-#status{
- line-height:1.5;
- margin:12px 0;
- min-height:22px;
- overflow-wrap:anywhere;
-}
-
+.panel{width:100%;max-width:700px;margin:10px auto 16px;padding:14px;background:#29243e;border:1px solid #ffffff44;border-radius:14px}
+.panel h2{margin:4px 0 12px;color:#ffd879;font-size:20px}
+.dice{font-size:42px;margin:8px;min-height:54px}
+#turnText{font-size:17px;font-weight:bold;margin:8px}
+button{display:block;width:100%;max-width:420px;margin:9px auto;padding:14px 18px;background:#ffd879;color:#171525;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.newgame{background:#e9e4ff;margin-top:18px}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.player{padding:12px;border-radius:10px;background:#171525;border:2px solid #ffffff33}
+.player strong{display:block;font-size:19px;margin-bottom:8px}
+.position{font-size:26px;color:#ffd879}
+.small{font-size:12px;color:#bbb;line-height:1.5}
+#status{line-height:1.5;margin:12px 0;min-height:22px;overflow-wrap:anywhere}
 @media(max-width:500px){
  body{padding:5px}
  h1{font-size:18px}
@@ -182,115 +45,86 @@ button.newgame{
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
- <div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
 </header>
 
 <main class="board">
-
- <section class="realm" id="volcano">
-  <img src="./volcano.jpg" alt="Вулкан">
-  <div class="token-layer"></div>
- </section>
-
- <section class="realm" id="sea">
-  <img src="./sea.jpg" alt="Море">
-  <div class="token-layer"></div>
- </section>
-
- <section class="realm" id="jungle">
-  <img src="./jungle.jpg" alt="Джунглі">
-  <div class="token-layer"></div>
- </section>
-
- <section class="realm" id="safari">
-  <img src="./safari.jpg" alt="Сафарі">
-  <div class="token-layer"></div>
- </section>
-
+<section class="realm" data-realm="volcano">
+<img src="./volcano.jpg" alt="Вулкан">
+</section>
+<section class="realm" data-realm="sea">
+<img src="./sea.jpg" alt="Море">
+</section>
+<section class="realm" data-realm="jungle">
+<img src="./jungle.jpg" alt="Джунглі">
+</section>
+<section class="realm" data-realm="safari">
+<img src="./safari.jpg" alt="Сафарі">
+</section>
 </main>
 
-<!-- ПАНЕЛЬ КЕРУВАННЯ ОДРАЗУ ПІД ФОТО -->
 <section class="panel">
+<h2>❤️💙 ГРАЄМО РАЗОМ</h2>
+<div class="dice" id="dice">🎲 🎲</div>
+<div id="turnText">Підключення...</div>
+<button id="rollButton" disabled>🎲 КИНУТИ КУБИКИ</button>
+<div id="status">Завантаження гри...</div>
 
- <h2>❤️💙 ГРАЄМО РАЗОМ</h2>
+<div class="players">
+<div class="player">
+<strong>💙 ВОВ</strong>
+<div class="position" id="vovPosition">0</div>
+<div class="small">пройдено клітинок</div>
+</div>
+<div class="player">
+<strong>❤️ АРІ</strong>
+<div class="position" id="ariPosition">0</div>
+<div class="small">пройдено клітинок</div>
+</div>
+</div>
 
- <div class="dice" id="dice">🎲 🎲</div>
+<p class="small">236 клітинок. Для перемоги потрібно пройти за межі останньої клітинки.</p>
 
- <div id="turnText">Підключення...</div>
-
- <button id="rollButton" disabled>
-  🎲 КИНУТИ КУБИКИ
- </button>
-
- <button id="newGameButton" class="newgame" disabled>
-  🔄 ПОЧАТИ НОВУ ГРУ
- </button>
-
- <div id="status">Завантаження гри...</div>
-
- <div class="players">
-
-  <div class="player">
-   <strong>💙 ВОВ</strong>
-   <div class="position" id="vovPosition">0</div>
-   <div class="small">пройдено клітинок</div>
-  </div>
-
-  <div class="player">
-   <strong>❤️ АРІ</strong>
-   <div class="position" id="ariPosition">0</div>
-   <div class="small">пройдено клітинок</div>
-  </div>
-
- </div>
-
- <p class="small">
-  236 клітинок. Для перемоги потрібно пройти за межі останньої клітинки.
- </p>
-
+<button id="newGameButton" class="newgame" disabled>
+🔄 ПОЧАТИ НОВУ ГРУ
+</button>
 </section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
-
 <script>
 (async function(){
 
-const VOV_ID = "5b04b7a6-0c46-4189-9cee-3f56f58663ad";
-const ARI_ID = "33769a72-7aed-4eaf-991a-f8e6abc73f56";
-const SPACE_ID = window.COUPLE_SPACE_ID;
+const VOV_ID="5b04b7a6-0c46-4189-9cee-3f56f58663ad";
+const ARI_ID="33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const SPACE_ID=window.COUPLE_SPACE_ID;
 
-const statusEl = document.getElementById("status");
-const turnEl = document.getElementById("turnText");
-const diceEl = document.getElementById("dice");
-const rollButton = document.getElementById("rollButton");
-const newGameButton = document.getElementById("newGameButton");
+const statusEl=document.getElementById("status");
+const turnEl=document.getElementById("turnText");
+const diceEl=document.getElementById("dice");
+const rollButton=document.getElementById("rollButton");
+const newGameButton=document.getElementById("newGameButton");
 
-let client;
-let user;
-let myName;
-let state;
-let lastUpdated = "";
+let client,user,myName,state,lastUpdated="";
 
-const initialState = () => ({
- players:{Vov:0,Ari:0},
- turn:"Vov",
- dice:[0,0],
- finished:false,
- winner:null,
- message:"Гра починається! Першим ходить Вов."
-});
+function initialState(){
+ return {
+  players:{Vov:0,Ari:0},
+  turn:"Vov",
+  dice:[0,0],
+  finished:false,
+  winner:null,
+  message:"Гра починається! Першим ходить Вов."
+ };
+}
 
 function normalizeState(data){
- const fresh = initialState();
-
- if(!data || typeof data !== "object") return fresh;
-
+ const fresh=initialState();
+ if(!data||typeof data!=="object")return fresh;
  return {
   ...fresh,
   ...data,
@@ -302,98 +136,91 @@ function normalizeState(data){
  };
 }
 
-/*
-  Кожна стихія має власний відрізок маршруту:
-  Джунглі 1–54
-  Сафарі 55–109
-  Море 110–164
-  Вулкан 165–236
-
-  Координати фішок тут є орієнтовною траєкторією
-  поверх фотографій. Їх можна точно підлаштувати
-  під намальовані маршрути за зображеннями дошки.
-*/
-
-const realms = [
- {id:"jungle",start:1,end:54},
- {id:"safari",start:55,end:109},
- {id:"sea",start:110,end:164},
- {id:"volcano",start:165,end:236}
-];
-
-function getRealm(position){
- if(position<=54) return realms[0];
- if(position<=109) return realms[1];
- if(position<=164) return realms[2];
- return realms[3];
+function line(n,x1,y1,x2,y2){
+ const points=[];
+ for(let i=0;i<n;i++){
+  const t=n===1?0:i/(n-1);
+  points.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);
+ }
+ return points;
 }
 
-function getCoordinates(position,player){
- const realm = getRealm(position);
+function build(parts){
+ return parts.flatMap(p=>line(p[0],p[1],p[2],p[3],p[4]));
+}
 
- let progress;
+const routes={
+ jungle:build([
+ [11,5,90,94,90],[1,94,90,94,75],[10,88,73,12,73],
+ [1,7,73,6,59],[11,7,52,92,52],[1,94,52,94,37],
+ [10,88,30,12,30],[1,6,30,6,19],[8,14,10,74,10]
+ ]),
+ safari:build([
+ [7,27,11,77,11],[1,82,11,82,19],[9,82,29,12,29],
+ [1,8,29,8,40],[9,12,49,82,49],[1,83,49,83,58],
+ [9,83,66,9,66],[1,8,66,8,77],[10,13,87,85,87],
+ [7,92,77,92,12]
+ ]),
+ sea:build([
+ [7,64,90,13,90],[10,15,76,93,76],[1,93,76,93,63],
+ [9,88,52,19,52],[1,15,52,15,42],[9,22,31,84,31],
+ [11,93,12,7,12],[7,7,12,7,88]
+ ]),
+ volcano:build([
+ [5,91,74,91,26],[11,91,12,7,12],[3,6,12,6,51],
+ [1,19,51,19,51],[2,22,39,22,27],
+ [3,30,27,30,51],[3,39,51,39,27],[3,49,27,49,51],
+ [3,58,51,58,27],[3,68,27,68,51],[3,78,51,78,27],
+ [3,87,27,87,51],[10,87,64,6,64],[1,6,64,6,77],
+ [8,17,78,81,78],[1,84,78,84,87],[9,77,93,6,93]
+ ])
+};
 
- if(position===0){
-  progress=0;
- }else{
-  progress=(position-realm.start)/(realm.end-realm.start);
- }
-
- progress=Math.max(0,Math.min(1,progress));
-
- // Орієнтовний плавний маршрут по зображенню
- const x=8+progress*84;
- const y=82-Math.sin(progress*Math.PI*2)*24;
-
- // Розводимо фішки, щоб вони не закривали одна одну
- const offset=player==="Vov"?-3:3;
-
- return {
-  realm:realm.id,
-  x:x,
-  y:y+offset
- };
+function realmFor(position){
+ if(position<=54)return {name:"jungle",local:Math.max(1,position)};
+ if(position<=109)return {name:"safari",local:position-54};
+ if(position<=164)return {name:"sea",local:position-109};
+ return {name:"volcano",local:Math.min(72,position-164)};
 }
 
 function placeToken(player,position){
- const coords=getCoordinates(position,player);
- const realm=document.getElementById(coords.realm);
- if(!realm) return;
+ const info=realmFor(position);
+ const route=routes[info.name];
+ if(!route)return;
 
- const layer=realm.querySelector(".token-layer");
+ const realm=document.querySelector('[data-realm="'+info.name+'"]');
+ if(!realm)return;
+
+ const point=route[Math.max(0,Math.min(route.length-1,info.local-1))];
+ if(!point)return;
+
  const token=document.createElement("div");
-
  token.className="token "+(player==="Vov"?"vov":"ari");
  token.textContent=player==="Vov"?"В":"А";
- token.style.left=coords.x+"%";
- token.style.top=coords.y+"%";
 
- layer.appendChild(token);
+ const offset=player==="Vov"?-2:2;
+ token.style.left=point[0]+"%";
+ token.style.top=(point[1]+offset)+"%";
+
+ realm.appendChild(token);
 }
 
 function drawTokens(){
- document.querySelectorAll(".token-layer").forEach(layer=>{
-  layer.innerHTML="";
- });
-
- if(!state) return;
-
+ document.querySelectorAll(".token").forEach(token=>token.remove());
+ if(!state)return;
  placeToken("Vov",state.players.Vov);
  placeToken("Ari",state.players.Ari);
 }
 
 function show(){
- if(!state) return;
+ if(!state)return;
 
- document.getElementById("vovPosition").textContent=
-  state.players.Vov;
-
- document.getElementById("ariPosition").textContent=
-  state.players.Ari;
+ document.getElementById("vovPosition").textContent=state.players.Vov;
+ document.getElementById("ariPosition").textContent=state.players.Ari;
 
  diceEl.textContent=state.dice[0]
-  ? "🎲 "+state.dice[0]+"　🎲 "+state.dice[1]
-  : "🎲 🎲";
+  ?"🎲 "+state.dice[0]+"　🎲 "+state.dice[1]
+  :"🎲 🎲";
 
  if(state.finished){
   turnEl.textContent="🏆 Переможець: "+state.winner+"!";
@@ -401,15 +228,11 @@ function show(){
  }else{
   turnEl.textContent="Зараз ходить: "+
    (state.turn==="Vov"?"💙 ВОВ":"❤️ АРІ");
-
   statusEl.textContent=state.message||"Гра триває.";
  }
 
- rollButton.disabled=
-  !user || state.finished || state.turn!==myName;
-
+ rollButton.disabled=!user||state.finished||state.turn!==myName;
  newGameButton.disabled=!user;
-
  drawTokens();
 }
 
@@ -420,7 +243,7 @@ async function loadState(){
   .eq("space_id",SPACE_ID)
   .maybeSingle();
 
- if(error) throw error;
+ if(error)throw error;
 
  if(!data){
   state=initialState();
@@ -445,7 +268,7 @@ async function saveState(){
    updated_at:now
   },{onConflict:"space_id"});
 
- if(error) throw error;
+ if(error)throw error;
 
  lastUpdated=now;
  show();
@@ -459,7 +282,7 @@ async function syncState(){
    .eq("space_id",SPACE_ID)
    .maybeSingle();
 
-  if(error||!data) return;
+  if(error||!data)return;
 
   if(data.updated_at!==lastUpdated){
    state=normalizeState(data.game_state);
@@ -467,12 +290,12 @@ async function syncState(){
    show();
   }
  }catch(e){
-  console.error("Помилка синхронізації:",e);
+  console.error("Синхронізація:",e);
  }
 }
 
 rollButton.addEventListener("click",async()=>{
- if(!state||state.finished||state.turn!==myName) return;
+ if(!state||state.finished||state.turn!==myName)return;
 
  rollButton.disabled=true;
  newGameButton.disabled=true;
@@ -493,9 +316,8 @@ rollButton.addEventListener("click",async()=>{
   state.message="Випав дубль! Ти отримуєш ще один хід.";
  }else{
   state.turn=myName==="Vov"?"Ari":"Vov";
-  state.message="Випало "+d1+" і "+d2+
-   ". Разом "+total+". Наступний хід — "+
-   (state.turn==="Vov"?"Вов":"Арі")+".";
+  state.message="Випало "+d1+" і "+d2+". Разом "+total+
+   ". Наступний хід — "+(state.turn==="Vov"?"Вов":"Арі")+".";
  }
 
  try{
@@ -508,17 +330,80 @@ rollButton.addEventListener("click",async()=>{
 });
 
 newGameButton.addEventListener("click",async()=>{
- if(!user) return;
+ if(!user)return;
 
- const answer=confirm(
-  "Почати нову спільну гру?\n\nПозиції обох гравців і попередні кидки буде скинуто."
- );
-
- if(!answer) return;
+ if(!confirm("Почати нову спільну гру? Позиції обох гравців буде скинуто."))return;
 
  rollButton.disabled=true;
  newGameButton.disabled=true;
  statusEl.textContent="Починаємо нову гру...";
+
+ state=initialState();
+
+ try{
+  await saveState();
+  statusEl.textContent="Нова гра розпочалася! Першим ходить Вов.";
+ }catch(e){
+  statusEl.textContent="Помилка: "+e.message;
+  await syncState();
+ }
+});
+
+try{
+ if(!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY||!SPACE_ID){
+  throw new Error("Не знайдено налаштування Supabase у config.js");
+ }
+
+ client=window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_PUBLISHABLE_KEY
+ );
+
+ const {data:{user:currentUser},error:authError}=await client.auth.getUser();
+
+ if(authError||!currentUser){
+  throw new Error("Спочатку увійди на головній сторінці сайту.");
+ }
+
+ user=currentUser;
+
+ if(user.id===VOV_ID)myName="Vov";
+ else if(user.id===ARI_ID)myName="Ari";
+ else throw new Error("Цей обліковий запис не має доступу до гри.");
+
+ await loadState();
+ show();
+ setInterval(syncState,2500);
+
+}catch(e){
+ statusEl.textContent="Помилка: "+e.message;
+ turnEl.textContent="Перевір підключення.";
+ rollButton.disabled=true;
+ newGameButton.disabled=true;
+ console.error(e);
+}
+
+})();
+
+/* Збільшення фотографій */
+document.querySelectorAll(".realm img").forEach(img=>{
+ img.addEventListener("click",()=>{
+  const overlay=document.createElement("div");
+  overlay.style.cssText="position:fixed;inset:0;background:#090812;z-index:99999;display:flex;align-items:center;justify-content:center;padding:8px";
+
+  const enlarged=document.createElement("img");
+  enlarged.src=img.src;
+  enlarged.style.cssText="max-width:100%;max-height:100%;object-fit:contain";
+
+  overlay.appendChild(enlarged);
+  overlay.onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+ });
+});
+</script>
+</body>
+</html>
+о нову гру...";
 
  state=initialState();
 
