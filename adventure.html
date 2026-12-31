@@ -5,150 +5,268 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171525">
-
-<title>ВОВАРІ — Наша територія пригод</title>
+<title>ВОВАРІ — Подорож крізь 4 стихії</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;padding:10px;background:#171525;color:white;
+ font-family:Arial,sans-serif;text-align:center
 }
-
-body {
-  margin: 0;
-  padding: 10px;
-  background: #171525;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+h1{color:#ffd879;font-size:22px}
+.subtitle{color:#ddd;margin-bottom:16px}
+.board{
+ width:100%;max-width:1100px;margin:auto;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
 }
-
-h1 {
-  color: #ffd879;
-  font-size: 22px;
-  margin: 12px 0 6px;
+.realm{
+ min-width:0;overflow:hidden;border:2px solid #ffffff66;
+ border-radius:12px;background:#29243e
 }
-
-.subtitle {
-  color: #ddd;
-  font-size: 14px;
-  margin-bottom: 18px;
+.realm img{display:block;width:100%;height:auto}
+.panel{
+ max-width:700px;margin:16px auto;padding:16px;
+ background:#29243e;border:1px solid #ffffff44;border-radius:14px
 }
-
-.board {
-  width: 100%;
-  max-width: 1100px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{
+ padding:12px;border-radius:10px;background:#171525;
+ border:2px solid #ffffff33
 }
-
-.realm {
-  min-width: 0;
-  overflow: hidden;
-  border: 2px solid #ffffff66;
-  border-radius: 12px;
-  background: #29243e;
+.player strong{display:block;font-size:20px;margin-bottom:8px}
+.position{font-size:25px;color:#ffd879}
+.dice{font-size:45px;margin:12px}
+button{
+ background:#ffd879;color:#171525;border:0;border-radius:10px;
+ padding:14px 22px;font-size:17px;font-weight:bold;
+ cursor:pointer;margin:6px
 }
-
-.realm img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  object-fit: contain;
-}
-
-.info {
-  max-width: 700px;
-  margin: 18px auto;
-  padding: 14px;
-  background: #29243e;
-  border: 1px solid #ffffff33;
-  border-radius: 12px;
-}
-
-.info p {
-  margin: 8px 0;
-}
-
-@media (max-width: 500px) {
-  body {
-    padding: 5px;
-  }
-
-  h1 {
-    font-size: 17px;
-  }
-
-  .subtitle {
-    font-size: 12px;
-  }
-
-  .board {
-    gap: 5px;
-  }
-
-  .realm {
-    border-width: 1px;
-    border-radius: 7px;
-  }
-
-  .info {
-    font-size: 13px;
-  }
+button:disabled{opacity:.4;cursor:not-allowed}
+#status{line-height:1.5;margin:12px 0}
+.small{font-size:13px;color:#bbb}
+@media(max-width:500px){
+ body{padding:5px}
+ h1{font-size:17px}
+ .subtitle{font-size:12px}
+ .board{gap:5px}
+ .realm{border-width:1px;border-radius:7px}
+ .panel{padding:10px}
+ button{font-size:15px;padding:12px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
-  <div class="subtitle">
-    ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА
-  </div>
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
 </header>
 
 <main class="board">
-
-  <!-- ВЕРХНІЙ ЛІВИЙ РІВЕНЬ -->
-  <section class="realm">
-    <img
-      src="./volcano.jpg"
-      alt="Вулкан — кам'яна доріжка серед лави">
-  </section>
-
-  <!-- ВЕРХНІЙ ПРАВИЙ РІВЕНЬ -->
-  <section class="realm">
-    <img
-      src="./sea.jpg"
-      alt="Море — рибка та бульбашкова доріжка">
-  </section>
-
-  <!-- НИЖНІЙ ЛІВИЙ РІВЕНЬ -->
-  <section class="realm">
-    <img
-      src="./jungle.jpg"
-      alt="Джунглі — зелена змія та карткові клітинки">
-  </section>
-
-  <!-- НИЖНІЙ ПРАВИЙ РІВЕНЬ -->
-  <section class="realm">
-    <img
-      src="./safari.jpg"
-      alt="Сафарі — слон та помаранчеві карткові клітинки">
-  </section>
-
+<section class="realm">
+<img src="./volcano.jpg" alt="Вулкан">
+</section>
+<section class="realm">
+<img src="./sea.jpg" alt="Море">
+</section>
+<section class="realm">
+<img src="./jungle.jpg" alt="Джунглі">
+</section>
+<section class="realm">
+<img src="./safari.jpg" alt="Сафарі">
+</section>
 </main>
 
-<footer class="info">
-  <p>❤️ Вов — гравець 1</p>
-  <p>💙 Арі — гравець 2</p>
-  <p>🎲 Попереду — кубики та спільні ходи.</p>
-  <p>🃏 На кольорових кружечках чекатимуть картки.</p>
-  <p>🏆 Мета — пройти всі чотири стихії!</p>
-</footer>
+<section class="panel">
+<h2>❤️💙 ГРАЄМО РАЗОМ</h2>
+<div id="status">Підключення до гри...</div>
 
+<div class="players">
+<div class="player">
+<strong>❤️ ВОВ</strong>
+<div class="position" id="vovPosition">0</div>
+<div class="small">пройдено клітинок</div>
+</div>
+<div class="player">
+<strong>💙 АРІ</strong>
+<div class="position" id="ariPosition">0</div>
+<div class="small">пройдено клітинок</div>
+</div>
+</div>
+
+<div class="dice" id="dice">🎲 🎲</div>
+<div id="turnText">Завантаження...</div>
+<button id="rollButton" disabled>🎲 Кинути кубики</button>
+<p class="small">236 клітинок — фініш за межами останньої клітинки.</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+
+<script>
+(async function(){
+const VOV_ID = "5b04b7a6-0c46-4189-9cee-3f56f58663ad";
+const ARI_ID = "33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const SPACE_ID = window.COUPLE_SPACE_ID;
+const statusEl = document.getElementById("status");
+const turnEl = document.getElementById("turnText");
+const diceEl = document.getElementById("dice");
+const rollButton = document.getElementById("rollButton");
+
+let client, user, myName, state, lastUpdated = "";
+
+const initialState = () => ({
+ players:{Vov:0,Ari:0},
+ turn:"Vov",
+ dice:[0,0],
+ finished:false,
+ winner:null,
+ message:"Гра починається! Першим ходить Вов."
+});
+
+function show(){
+ document.getElementById("vovPosition").textContent =
+ state.players.Vov;
+ document.getElementById("ariPosition").textContent =
+ state.players.Ari;
+
+ diceEl.textContent = state.dice[0]
+ ? "🎲 "+state.dice[0]+"   🎲 "+state.dice[1]
+ : "🎲 🎲";
+
+ if(state.finished){
+   turnEl.textContent = "🏆 Переможець: "+state.winner+"!";
+   statusEl.textContent = "Подорож завершена!";
+ }else{
+   turnEl.textContent = "Зараз ходить: "+(state.turn==="Vov"?"❤️ ВОВ":"💙 АРІ");
+   statusEl.textContent = state.message || "Гра триває.";
+ }
+
+ rollButton.disabled =
+   !user || state.finished || state.turn!==myName;
+}
+
+async function loadState(){
+ const {data,error} = await client
+  .from("adventure_game_rooms")
+  .select("game_state,updated_at")
+  .eq("space_id",SPACE_ID)
+  .maybeSingle();
+
+ if(error) throw error;
+
+ if(!data){
+   state=initialState();
+   await saveState();
+   return;
+ }
+
+ state=data.game_state;
+ lastUpdated=data.updated_at;
+ show();
+}
+
+async function saveState(){
+ const now=new Date().toISOString();
+ const {error}=await client
+  .from("adventure_game_rooms")
+  .upsert({
+    space_id:SPACE_ID,
+    game_state:state,
+    updated_by:user.id,
+    updated_at:now
+  },{onConflict:"space_id"});
+
+ if(error) throw error;
+ lastUpdated=now;
+ show();
+}
+
+async function syncState(){
+ const {data,error}=await client
+  .from("adventure_game_rooms")
+  .select("game_state,updated_at")
+  .eq("space_id",SPACE_ID)
+  .maybeSingle();
+
+ if(error || !data) return;
+
+ if(data.updated_at!==lastUpdated){
+   state=data.game_state;
+   lastUpdated=data.updated_at;
+   show();
+ }
+}
+
+try{
+ if(!window.SUPABASE_URL ||
+    !window.SUPABASE_PUBLISHABLE_KEY ||
+    !SPACE_ID){
+   throw new Error("Не знайдено налаштування Supabase у config.js");
+ }
+
+ client=window.supabase.createClient(
+   window.SUPABASE_URL,
+   window.SUPABASE_PUBLISHABLE_KEY
+ );
+
+ const {data:{user:currentUser},error:authError} =
+   await client.auth.getUser();
+
+ if(authError || !currentUser){
+   throw new Error("Спочатку увійди на головній сторінці сайту.");
+ }
+
+ user=currentUser;
+
+ if(user.id===VOV_ID) myName="Vov";
+ else if(user.id===ARI_ID) myName="Ari";
+ else throw new Error("Цей обліковий запис не має доступу до гри.");
+
+ await loadState();
+ show();
+
+ rollButton.addEventListener("click",async()=>{
+   if(state.finished || state.turn!==myName) return;
+
+   rollButton.disabled=true;
+   statusEl.textContent="Кидаємо кубики...";
+
+   const d1=Math.floor(Math.random()*6)+1;
+   const d2=Math.floor(Math.random()*6)+1;
+   const total=d1+d2;
+
+   state.dice=[d1,d2];
+   state.players[myName]+=total;
+
+   if(state.players[myName]>236){
+     state.finished=true;
+     state.winner=myName==="Vov"?"ВОВ ❤️":"АРІ 💙";
+     state.message="Перемога! Подорож завершена!";
+   }else if(d1===d2){
+     state.message="Випав дубль! Ти отримуєш ще один хід.";
+   }else{
+     state.turn=myName==="Vov"?"Ari":"Vov";
+     state.message="Випало "+d1+" і "+d2+". Разом "+total+
+       ". Наступний хід — "+(state.turn==="Vov"?"Вов":"Арі")+".";
+   }
+
+   try{
+     await saveState();
+   }catch(e){
+     statusEl.textContent="Помилка збереження: "+e.message;
+   }
+ });
+
+ setInterval(syncState,2500);
+
+}catch(e){
+ statusEl.textContent="Помилка: "+e.message;
+ turnEl.textContent="Перевір підключення.";
+ rollButton.disabled=true;
+ console.error(e);
+}
+})();
+</script>
 </body>
 </html>
