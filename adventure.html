@@ -8,55 +8,93 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:10px;background:#171525;color:white;
+ margin:0;padding:8px;background:#171525;color:white;
  font-family:Arial,sans-serif;text-align:center
 }
-h1{font-size:22px;color:#ffd879}
-.subtitle{margin-bottom:15px;color:#ddd}
+h1{font-size:21px;color:#ffd879}
+.subtitle{color:#ddd;margin-bottom:14px}
 .board{
- display:grid;grid-template-columns:1fr 1fr;
- gap:8px;max-width:1000px;margin:auto
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ max-width:1000px;
+ margin:auto
 }
 .realm{
- min-width:0;padding:7px;border:2px solid #ffffff66;
- border-radius:14px;overflow:hidden
+ min-width:0;
+ padding:5px;
+ border:2px solid #ffffff66;
+ border-radius:13px;
+ overflow:hidden
 }
 .jungle{background:linear-gradient(145deg,#123d25,#397d38)}
 .safari{background:linear-gradient(145deg,#a66b2c,#e5bd65)}
 .sea{background:linear-gradient(145deg,#075078,#21a9c5)}
 .volcano{background:linear-gradient(145deg,#451b20,#c34720)}
-.realm h2{font-size:16px;margin:4px}
-.description{font-size:10px;margin:5px 0}
+.realm h2{font-size:15px;margin:5px}
+.description{font-size:9px;margin:5px 0}
 .cells{
- position:relative;width:100%;height:260px;
- margin:8px auto 2px
+ position:relative;
+ width:100%;
+ height:260px;
+ margin:5px auto
 }
 .cell{
- position:absolute;width:4.2%;height:5%;
+ position:absolute;
+ width:9%;
+ height:8%;
  transform:translate(-50%,-50%);
- display:flex;align-items:center;justify-content:center;
- border-radius:5px;background:#fff;color:#171525;
- font-size:9px;font-weight:bold;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:5px;
+ background:white;
+ color:#171525;
  border:1px solid #555;
+ font-size:9px;
+ font-weight:bold;
+ z-index:1
 }
-.cell.card{background:#ffe36c;border:2px solid white}
+.cell.card{
+ background:#ffe36c;
+ border:2px solid white
+}
 .cell.card:after{
- content:"🃏";position:absolute;right:-5px;top:-8px;
+ content:"🃏";
+ position:absolute;
+ right:-5px;
+ top:-9px;
  font-size:8px
 }
-.cell.start{background:#65e68b;border:2px solid white}
-.cell.finish{background:#ffb34e;border:2px solid white}
+.cell.start{
+ background:#65e68b;
+ border:2px solid white
+}
+.cell.finish{
+ background:#ffb34e;
+ border:2px solid white
+}
 .info{
- max-width:600px;margin:18px auto;padding:14px;
- background:#29243e;border-radius:12px
+ max-width:600px;
+ margin:18px auto;
+ padding:12px;
+ background:#29243e;
+ border-radius:12px
 }
 @media(max-width:500px){
- body{padding:5px}
- .realm{padding:4px}
- .realm h2{font-size:13px}
- .description{font-size:9px}
+ body{padding:4px}
+ .board{gap:5px}
+ .realm{padding:3px}
+ .realm h2{font-size:12px}
+ .description{font-size:8px}
  .cells{height:190px}
- .cell{font-size:7px;width:5%;height:5%}
+ .cell{
+  width:9%;
+  height:8%;
+  font-size:6px;
+  border-radius:3px
+ }
+ .cell.card:after{font-size:6px;right:-4px;top:-7px}
 }
 </style>
 </head>
@@ -66,6 +104,7 @@ h1{font-size:22px;color:#ffd879}
 <div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
 
 <div class="board">
+
 <section class="realm volcano">
 <h2>🌋 ВУЛКАН</h2>
 <div class="description">🔥 Каміння серед лави</div>
@@ -89,6 +128,7 @@ h1{font-size:22px;color:#ffd879}
 <div class="description">🐘 Слон і водяний струмінь</div>
 <div class="cells" id="safari"></div>
 </section>
+
 </div>
 
 <div class="info">
@@ -99,116 +139,50 @@ h1{font-size:22px;color:#ffd879}
 </div>
 
 <script>
+const skipped = new Set([8,17,26,35]);
+
+function createPositions(flipX=false,flipY=false){
+ const positions=[];
+
+ for(let row=0;row<7;row++){
+  const columns=[0,1,2,3,4,5,6,7,8];
+
+  if(row%2===1)columns.reverse();
+
+  for(const col of columns){
+   const original=row*9+col;
+
+   if(skipped.has(original))continue;
+
+   let x=8+col*10.5;
+   let y=8+row*14;
+
+   if(flipX)x=100-x;
+   if(flipY)y=100-y;
+
+   positions.push([x,y]);
+  }
+ }
+
+ return positions;
+}
+
 const levels=[
-{
- id:"jungle",start:1,
- path:[
- [8,90],[22,90],[40,90],[60,90],[78,90],[92,90],
- [92,78],[78,78],[60,78],[40,78],[22,78],[8,78],
- [8,64],[22,64],[40,64],[60,64],[78,64],[92,64],
- [92,50],[78,50],[60,50],[40,50],[22,50],[8,50],
- [8,36],[22,36],[40,36],[60,36],[78,36],[92,36],
- [92,22],[78,22],[60,22],[40,22],[22,22],[8,22],
- [8,10],[22,10],[40,10],[60,10],[78,10],[92,10]
- ]
-},
-{
- id:"safari",start:60,
- path:[
- [8,10],[8,24],[8,40],[8,56],[8,72],[8,90],
- [22,90],[40,90],[60,90],[78,90],[92,90],
- [92,72],[78,72],[60,72],[40,72],[22,72],
- [22,58],[40,58],[60,58],[78,58],[92,58],
- [92,42],[78,42],[60,42],[40,42],[22,42],[8,42],
- [8,26],[22,26],[40,26],[60,26],[78,26],[92,26],
- [92,10]
- ]
-},
-{
- id:"sea",start:119,
- path:[
- [92,90],[92,10],
- [78,10],[60,10],[40,10],[22,10],[8,10],
- [8,23],[22,23],[40,23],[60,23],[78,23],[92,23],
- [92,36],[78,36],[60,36],[40,36],[22,36],[8,36],
- [8,49],[22,49],[40,49],[60,49],[78,49],[92,49],
- [92,62],[78,62],[60,62],[40,62],[22,62],[8,62],
- [8,75],[22,75],[40,75],[60,75],[78,75],[92,75],
- [78,90],[60,90],[40,90],[22,90],[8,90]
- ]
-},
-{
- id:"volcano",start:178,
- path:[
- [92,90],[92,10],
- [78,10],[60,10],[40,10],[22,10],[8,10],
- [8,22],[22,22],[40,22],[60,22],[78,22],[92,22],
- [92,36],[78,36],[60,36],[40,36],[22,36],[8,36],
- [8,50],[22,50],[40,50],[60,50],[78,50],[92,50],
- [92,64],[78,64],[60,64],[40,64],[22,64],[8,64],
- [8,78],[22,78],[40,78],[60,78],[78,78],[92,78],
- [78,90],[60,90],[40,90],[22,90],[8,90]
- ]
-}
+ {id:"jungle",start:1,flipX:false,flipY:false},
+ {id:"safari",start:60,flipX:false,flipY:true},
+ {id:"sea",start:119,flipX:true,flipY:false},
+ {id:"volcano",start:178,flipX:true,flipY:false}
 ];
-
-function makeRoute(points,count){
- const clean=[];
- const seen=new Set();
-
- points.forEach(p=>{
-  const key=p[0]+","+p[1];
-  if(!seen.has(key)){
-   clean.push(p);
-   seen.add(key);
-  }
- });
-
- const segments=[];
- let total=0;
-
- for(let i=0;i<clean.length-1;i++){
-  const a=clean[i],b=clean[i+1];
-  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  if(length>0){
-   segments.push({a,b,length,start:total});
-   total+=length;
-  }
- }
-
- const result=[];
- for(let n=0;n<count;n++){
-  const distance=total*n/(count-1);
-  let s=segments[segments.length-1];
-
-  for(const item of segments){
-   if(distance<=item.start+item.length){
-    s=item;
-    break;
-   }
-  }
-
-  const t=Math.max(0,Math.min(1,
-   (distance-s.start)/s.length
-  ));
-
-  result.push([
-   s.a[0]+(s.b[0]-s.a[0])*t,
-   s.a[1]+(s.b[1]-s.a[1])*t
-  ]);
- }
- return result;
-}
 
 levels.forEach(level=>{
  const board=document.getElementById(level.id);
- const positions=makeRoute(level.path,59);
+ const positions=createPositions(level.flipX,level.flipY);
 
  positions.forEach((pos,index)=>{
-  const number=level.start+index;
   const cell=document.createElement("div");
   cell.className="cell";
-  cell.textContent=number;
+  cell.textContent=level.start+index;
+
   cell.style.left=pos[0]+"%";
   cell.style.top=pos[1]+"%";
 
@@ -220,5 +194,6 @@ levels.forEach(level=>{
  });
 });
 </script>
+
 </body>
 </html>
