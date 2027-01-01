@@ -11,13 +11,12 @@ h1 span{color:#ff5368}
   text-align:center;
   padding:20px;
   margin:16px 0 20px;
-  background:linear-gradient(
-    to bottom,
-    #1769d2 0%,
-    #1769d2 50%,
-    #d9273f 50%,
-    #d9273f 100%
-  );
+  background:#ffffff0d;
+  border:1px solid #ffffff24;
+  border-radius:22px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 18px 60px #0004;
+}
   border:2px solid #ffffff80;
   border-radius:22px;
   box-shadow:0 18px 60px #0008;
@@ -25,21 +24,21 @@ h1 span{color:#ff5368}
   text-shadow:0 2px 5px #000;
 }
 .days{
-  display:block;
-  width:100%;
-  padding:12px 8px;
   font-size:clamp(42px,12vw,66px);
   font-weight:900;
   line-height:1.15;
-  color:#fff !important;
-  -webkit-text-fill-color:#fff;
   background:linear-gradient(
     to bottom,
-    #1769d2 0%,
-    #1769d2 50%,
-    #d9273f 50%,
-    #d9273f 100%
+    #258cff 0%,
+    #258cff 50%,
+    #ff304f 50%,
+    #ff304f 100%
   );
+  background-clip:text;
+  -webkit-background-clip:text;
+  color:transparent;
+  -webkit-text-fill-color:transparent;
+}
   border-radius:14px;
   text-shadow:0 3px 8px #000;
 }
