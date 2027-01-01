@@ -487,17 +487,9 @@ if(pending.player!==myName||pending.stage!=='closed')return;
 
 busy=true;
 try{
-pending.stage='opening';
+pending.stage='choice';
+state.message=names[myName]+' відкрив карту. Очікується виконання ефекту.';
 await save();
-
-resolveCard(pending.player,pending.card);
-
-if(state.pending){
-state.pending.stage='choice';
-await save();
-}else{
-await save();
-}
 }catch(e){
 $('status').textContent='Помилка відкриття карти: '+e.message;
 console.error(e);
@@ -538,6 +530,10 @@ ask(title,[{label:names[q],run:()=>fn(q)}]);
 function resolveCard(p,c){
 let e=state.effects[p],op=other(p),r=c.realm;
 const done=(msg,bonus=0)=>finishEffect(p,msg,bonus);
+  const waitForRoll=()=>{
+state.pending.stage='awaitingRoll';
+state.message=names[p]+' має кинути кубики для ефекту карти.';
+};
 switch(c.effect){
 case'extra':done(c.name+': отримуєш додатковий хід.',1);break;
 case'leader':
@@ -734,11 +730,6 @@ state.leaderQueue[q]=2;
 function renderPending(){
 if(!state?.pending)return;
 if(state.pending.stage!=='choice')return;
-if(myName!==state.pending.player)return;
-if($('modal').classList.contains('show'))return;
-
-let c=state.pending.card,p=state.pending.player;
-if(c)resolveCard(p,c);
 }
 
 async function roll(){
