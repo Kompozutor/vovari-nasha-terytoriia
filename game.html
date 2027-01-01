@@ -1,396 +1,305 @@
-
-<!DOCTYPE html>
-<html lang="uk">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171525">
-<title>ВОВАРІ — Знайди пару</title>
-
-<style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- min-height:100vh;
- padding:14px;
- background:#171525;
- color:#fff;
- font-family:Arial,sans-serif;
- text-align:center;
-}
-
-header{padding:12px 0 8px}
-h1{margin:0;color:#ffd879;font-size:27px}
-.subtitle{margin-top:7px;color:#e8d9ff;font-size:15px}
-
-.panel{
- max-width:470px;
- margin:13px auto;
- padding:15px;
- background:#29243e;
- border:1px solid #ffffff30;
- border-radius:18px;
-}
-
-.turn{
- color:#ffd879;
- font-size:20px;
- font-weight:bold;
- margin:4px 0 14px;
-}
-
-.players{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
-}
-
-.player{
- background:#171525;
- border:2px solid #ffffff30;
- border-radius:14px;
- padding:12px 5px;
-}
-
-.player.active{border-color:#ffd879;box-shadow:0 0 12px #ffd87955}
-.player strong{font-size:18px}
-.score{font-size:34px;font-weight:bold;color:#ffd879;margin:6px}
-.player small{color:#ccc}
-
-.status{
- min-height:45px;
- margin:13px 0 0;
- line-height:1.45;
- color:#fff;
-}
-
-.board{
- display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
- gap:9px;
- width:100%;
- max-width:440px;
- margin:18px auto;
-}
-
-.card{
- aspect-ratio:1;
- min-width:0;
- border:2px solid #a78acb;
- border-radius:14px;
- background:linear-gradient(145deg,#51416d,#29243e);
- color:#ffd879;
- display:flex;
- align-items:center;
- justify-content:center;
- flex-direction:column;
- cursor:pointer;
- user-select:none;
- box-shadow:0 4px 9px #0005;
- transition:transform .15s,background .2s;
- padding:3px;
-}
-
-.card:active{transform:scale(.95)}
-.card .symbol{font-size:clamp(27px,8vw,43px)}
-.card .name{font-size:clamp(8px,2.5vw,11px);margin-top:4px;color:#49375e;font-weight:bold}
-.card.open,.card.matched{
- background:#fff0cf;
- border-color:#ffd879;
-}
-.card.matched{opacity:.65;cursor:default}
-.card .back{font-size:clamp(27px,8vw,42px)}
-
-button{
- width:100%;
- max-width:440px;
- padding:15px;
- margin:7px auto;
- border:0;
- border-radius:13px;
- background:#ffd879;
- color:#171525;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-button:active{transform:scale(.98)}
-button.secondary{
- background:#51416d;
- color:#fff;
- border:1px solid #bda5df;
-}
-
-.result{
- display:none;
- padding:18px 12px;
- margin-top:14px;
- border:2px solid #ffd879;
- border-radius:15px;
- background:#171525;
-}
-.result.show{display:block}
-.result h2{color:#ffd879;margin:0 0 10px;font-size:25px}
-.result p{line-height:1.5;margin:7px 0}
-
-.rules{
- max-width:470px;
- margin:14px auto;
- color:#cfc8dd;
- font-size:13px;
- line-height:1.5;
-}
-
-@media(max-width:360px){
- body{padding:8px}
- .board{gap:6px}
- .card{border-radius:10px}
- .panel{padding:11px}
-}
-</style>
-</head>
-
-<body>
-
-<header>
- <h1>💙 ВОВАРІ ❤️</h1>
- <div class="subtitle">ЗНАЙДИ ПАРУ 🫦</div>
-</header>
-
-<section class="panel">
- <div class="turn" id="turn">Хід: ВОВ 💙</div>
-
- <div class="players">
-  <div class="player active" id="vovPlayer">
-   <strong>💙 ВОВ</strong>
-   <div class="score" id="vovScore">0</div>
-   <small>Знайдено пар</small>
-  </div>
-
-  <div class="player" id="ariPlayer">
-   <strong>❤️ АРІ</strong>
-   <div class="score" id="ariScore">0</div>
-   <small>Знайдено пар</small>
-  </div>
- </div>
-
- <div class="status" id="status">
-  Відкрий дві картки та знайди однакові!
- </div>
-
- <div class="result" id="result">
-  <h2 id="resultTitle">🏆 Перемога!</h2>
-  <p id="resultText"></p>
-  <button onclick="newGame()">🔄 ГРАТИ ЗАНОВО</button>
- </div>
-</section>
-
-<div class="board" id="board"></div>
-
-<section class="panel">
- <div id="progress">Знайдено пар: 0 із 8</div>
- <button onclick="newGame()">🔄 НОВА ГРА</button>
- <button class="secondary" onclick="newGame()">🎮 ГРАТИ ЗАНОВО</button>
-</section>
-
-<div class="rules">
- Знайди всі 8 пар! За правильну пару отримуєш очко й ходиш ще раз.
- Якщо картки різні — хід переходить супернику.
- Перемагає той, хто знайде більше пар!
-</div>
-
-<script>
-const pairs=[
- {symbol:"🏡",name:"Наш будинок"},
- {symbol:"🐕",name:"Наш песик"},
- {symbol:"🐈",name:"Наш котик"},
- {symbol:"💍",name:"Наше кохання"},
- {symbol:"💐",name:"Квіти у дворі"},
- {symbol:"💑",name:"Ми разом"},
- {symbol:"🎁",name:"Наші подарунки"},
- {symbol:"💋",name:"Наші поцілунки"}
-];
-
-let first=null;
-let second=null;
-let locked=false;
-let turn="Vov";
-let scores={Vov:0,Ari:0};
-let matched=0;
-let gameFinished=false;
-
-const board=document.getElementById("board");
-
-function shuffle(array){
- const result=[...array];
- for(let i=result.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [result[i],result[j]]=[result[j],result[i]];
- }
- return result;
-}
-
-function newGame(){
- first=null;
- second=null;
- locked=false;
- turn="Vov";
- scores={Vov:0,Ari:0};
- matched=0;
- gameFinished=false;
-
- document.getElementById("result").classList.remove("show");
- document.getElementById("status").textContent=
-  "Відкрий дві картки та знайди однакові!";
- document.getElementById("progress").textContent=
-  "Знайдено пар: 0 із 8";
-
- board.innerHTML="";
-
- const deck=shuffle([
-  ...pairs.map((pair,index)=>({...pair,id:index})),
-  ...pairs.map((pair,index)=>({...pair,id:index}))
- ]);
-
- deck.forEach((pair,index)=>{
-  const card=document.createElement("div");
-  card.className="card";
-  card.dataset.id=pair.id;
-  card.dataset.symbol=pair.symbol;
-  card.dataset.name=pair.name;
-  card.dataset.index=index;
-
-  card.innerHTML='<span class="back">❔</span>';
-  card.addEventListener("click",()=>openCard(card));
-  board.appendChild(card);
- });
-
- update();
-}
-
-function reveal(card){
- card.classList.add("open");
- card.innerHTML=
-  `<span class="symbol">${card.dataset.symbol}</span>
-   <span class="name">${card.dataset.name}</span>`;
-}
-
-function hide(card){
- card.classList.remove("open");
- card.innerHTML='<span class="back">❔</span>';
-}
-
-function openCard(card){
- if(locked||gameFinished||
-    card.classList.contains("open")||
-    card.classList.contains("matched"))return;
-
- reveal(card);
-
- if(!first){
-  first=card;
-  return;
- }
-
- second=card;
- locked=true;
-
- if(first.dataset.id===second.dataset.id){
-  document.getElementById("status").textContent=
-   "🎉 Чудова пара! Ти отримуєш очко і ходиш ще раз!";
-
-  setTimeout(()=>{
-   first.classList.remove("open");
-   second.classList.remove("open");
-   first.classList.add("matched");
-   second.classList.add("matched");
-
-   scores[turn]++;
-   matched++;
-
-   first=null;
-   second=null;
-   locked=false;
-
-   document.getElementById("progress").textContent=
-    `Знайдено пар: ${matched} із 8`;
-
-   update();
-
-   if(matched===8){
-    finishGame();
-   }
-  },450);
-
- }else{
-  document.getElementById("status").textContent=
-   "Не збіглися! Запам'ятай картки. Хід переходить супернику.";
-
-  setTimeout(()=>{
-   hide(first);
-   hide(second);
-
-   first=null;
-   second=null;
-   locked=false;
-
-   turn=turn==="Vov"?"Ari":"Vov";
-   update();
-
-   document.getElementById("status").textContent=
-    turn==="Vov"?"Тепер ходить ВОВ 💙":"Тепер ходить АРІ ❤️";
-  },1100);
- }
-}
-
-function update(){
- document.getElementById("vovScore").textContent=scores.Vov;
- document.getElementById("ariScore").textContent=scores.Ari;
-
- document.getElementById("turn").textContent=
-  gameFinished?"ГРУ ЗАВЕРШЕНО!":
-  turn==="Vov"?"Хід: ВОВ 💙":"Хід: АРІ ❤️";
-
- document.getElementById("vovPlayer").classList.toggle(
-  "active",turn==="Vov"&&!gameFinished
- );
-
- document.getElementById("ariPlayer").classList.toggle(
-  "active",turn==="Ari"&&!gameFinished
- );
-}
-
-function finishGame(){
- gameFinished=true;
- locked=true;
-
- const title=document.getElementById("resultTitle");
- const text=document.getElementById("resultText");
-
- if(scores.Vov>scores.Ari){
-  title.textContent="🏆 ПЕРЕМІГ ВОВ! 💙";
-  text.textContent=
-   `Вов знайшов ${scores.Vov} пар, Арі — ${scores.Ari}. Вітаємо з перемогою!`;
- }else if(scores.Ari>scores.Vov){
-  title.textContent="🏆 ПЕРЕМОГЛА АРІ! ❤️";
-  text.textContent=
-   `Арі знайшла ${scores.Ari} пар, Вов — ${scores.Vov}. Вітаємо з перемогою!`;
- }else{
-  title.textContent="🤝 НІЧИЯ!";
-  text.textContent=
-   `Вов і Арі знайшли по ${scores.Vov} пар. Справжня командна гра!`;
- }
-
- document.getElementById("status").textContent=
-  "Усі 8 пар знайдено! Дякуємо за гру ❤️";
-
- document.getElementById("result").classList.add("show");
- update();
-}
-
-newGame();
-</script>
-
-</body>
-</html>
+create or replace function public.vovari_memory_action(
+  p_room_code text,
+  p_action jsonb
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_vov uuid := '5b04b7a6-0c46-4189-9cee-3f56f58663ad';
+  v_ari uuid := '33769a72-7aed-4eaf-991a-f8e6abc73f56';
+  v_player text;
+  v_type text := p_action->>'type';
+  v_state jsonb;
+  v_cards jsonb;
+  v_selected jsonb;
+  v_idx integer;
+  v_first integer;
+  v_second integer;
+  v_symbol1 text;
+  v_symbol2 text;
+  v_scores jsonb;
+  v_stats jsonb;
+  v_turn text;
+  v_matched integer := 0;
+  v_now timestamptz := clock_timestamp();
+  v_result text;
+  v_i integer;
+  v_new_cards jsonb := '[]'::jsonb;
+  v_card jsonb;
+begin
+  if v_uid is null then
+    raise exception 'Потрібно увійти в акаунт';
+  end if;
+
+  if v_uid = v_vov then
+    v_player := 'vov';
+  elsif v_uid = v_ari then
+    v_player := 'ari';
+  else
+    raise exception 'Немає доступу до цієї гри';
+  end if;
+
+  if p_room_code <> 'VOVARI-LOVE-2025' then
+    raise exception 'Неправильна кімната';
+  end if;
+
+  insert into public.memory_game_rooms(room_code, game_state, updated_at)
+  values (
+    p_room_code,
+    '{}'::jsonb,
+    v_now
+  )
+  on conflict (room_code) do nothing;
+
+  select game_state
+    into v_state
+    from public.memory_game_rooms
+   where room_code = p_room_code
+   for update;
+
+  if v_type = 'init' then
+    if coalesce(v_state->>'status', '') = '' then
+      v_cards := p_action->'cards';
+
+      if jsonb_typeof(v_cards) <> 'array'
+         or jsonb_array_length(v_cards) <> 16 then
+        raise exception 'Потрібно передати 16 карток';
+      end if;
+
+      v_state := jsonb_build_object(
+        'cards', v_cards,
+        'currentTurn', 'vov',
+        'selected', '[]'::jsonb,
+        'scores', '{"vov":0,"ari":0}'::jsonb,
+        'stats', '{"vovWins":0,"ariWins":0,"draws":0}'::jsonb,
+        'status', 'playing',
+        'mismatchAt', null,
+        'round', 1
+      );
+
+      update public.memory_game_rooms
+         set game_state = v_state, updated_at = v_now
+       where room_code = p_room_code;
+    end if;
+
+    return v_state;
+  end if;
+
+  if v_type = 'new_game' then
+    v_cards := p_action->'cards';
+
+    if jsonb_typeof(v_cards) <> 'array'
+       or jsonb_array_length(v_cards) <> 16 then
+      raise exception 'Потрібно передати 16 карток';
+    end if;
+
+    v_stats := coalesce(
+      v_state->'stats',
+      '{"vovWins":0,"ariWins":0,"draws":0}'::jsonb
+    );
+
+    v_state := jsonb_build_object(
+      'cards', v_cards,
+      'currentTurn', 'vov',
+      'selected', '[]'::jsonb,
+      'scores', '{"vov":0,"ari":0}'::jsonb,
+      'stats', v_stats,
+      'status', 'playing',
+      'mismatchAt', null,
+      'round', coalesce((v_state->>'round')::integer, 0) + 1
+    );
+
+    update public.memory_game_rooms
+       set game_state = v_state, updated_at = v_now
+     where room_code = p_room_code;
+
+    return v_state;
+  end if;
+
+  if v_type = 'resolve_mismatch' then
+    if v_state->>'mismatchAt' is null then
+      return v_state;
+    end if;
+
+    if (v_state->>'mismatchAt')::timestamptz > v_now then
+      return v_state;
+    end if;
+
+    v_selected := coalesce(v_state->'selected', '[]'::jsonb);
+    v_cards := v_state->'cards';
+
+    for v_i in 0..jsonb_array_length(v_selected)-1 loop
+      v_idx := (v_selected->>v_i)::integer;
+
+      v_cards := jsonb_set(
+        v_cards,
+        array[v_idx::text, 'open'],
+        'false'::jsonb
+      );
+    end loop;
+
+    v_turn := case
+      when v_state->>'currentTurn' = 'vov' then 'ari'
+      else 'vov'
+    end;
+
+    v_state := jsonb_set(v_state, '{cards}', v_cards);
+    v_state := jsonb_set(v_state, '{selected}', '[]'::jsonb);
+    v_state := jsonb_set(v_state, '{currentTurn}', to_jsonb(v_turn));
+    v_state := jsonb_set(v_state, '{mismatchAt}', 'null'::jsonb);
+
+    update public.memory_game_rooms
+       set game_state = v_state, updated_at = v_now
+     where room_code = p_room_code;
+
+    return v_state;
+  end if;
+
+  if v_type = 'flip' then
+    if v_state->>'status' <> 'playing' then
+      raise exception 'Гра вже завершена';
+    end if;
+
+    if v_state->>'currentTurn' <> v_player then
+      raise exception 'Зараз не твій хід';
+    end if;
+
+    if v_state->>'mismatchAt' is not null then
+      raise exception 'Зачекай завершення відкритих карток';
+    end if;
+
+    v_idx := (p_action->>'index')::integer;
+
+    if v_idx < 0 or v_idx > 15 then
+      raise exception 'Неправильна картка';
+    end if;
+
+    v_cards := v_state->'cards';
+    v_card := v_cards->v_idx;
+
+    if coalesce((v_card->>'matched')::boolean, false)
+       or coalesce((v_card->>'open')::boolean, false) then
+      raise exception 'Ця картка вже відкрита';
+    end if;
+
+    v_selected := coalesce(v_state->'selected', '[]'::jsonb);
+
+    if jsonb_array_length(v_selected) >= 2 then
+      raise exception 'Зачекай завершення ходу';
+    end if;
+
+    v_cards := jsonb_set(
+      v_cards,
+      array[v_idx::text, 'open'],
+      'true'::jsonb
+    );
+
+    v_selected := v_selected || to_jsonb(v_idx);
+
+    if jsonb_array_length(v_selected) = 2 then
+      v_first := (v_selected->>0)::integer;
+      v_second := (v_selected->>1)::integer;
+
+      v_symbol1 := v_cards->v_first->>'symbol';
+      v_symbol2 := v_cards->v_second->>'symbol';
+
+      if v_symbol1 = v_symbol2 then
+        v_cards := jsonb_set(
+          v_cards,
+          array[v_first::text, 'matched'],
+          'true'::jsonb
+        );
+
+        v_cards := jsonb_set(
+          v_cards,
+          array[v_second::text, 'matched'],
+          'true'::jsonb
+        );
+
+        v_scores := v_state->'scores';
+        v_scores := jsonb_set(
+          v_scores,
+          array[v_player],
+          to_jsonb((v_scores->>v_player)::integer + 1)
+        );
+
+        v_selected := '[]'::jsonb;
+
+        select count(*)
+          into v_matched
+          from jsonb_array_elements(v_cards) c
+         where coalesce((c->>'matched')::boolean, false);
+
+        v_state := jsonb_set(v_state, '{scores}', v_scores);
+
+        if v_matched = 16 then
+          v_stats := v_state->'stats';
+
+          if (v_scores->>'vov')::integer > (v_scores->>'ari')::integer then
+            v_result := 'vov';
+            v_stats := jsonb_set(
+              v_stats, '{vovWins}',
+              to_jsonb((v_stats->>'vovWins')::integer + 1)
+            );
+          elsif (v_scores->>'ari')::integer > (v_scores->>'vov')::integer then
+            v_result := 'ari';
+            v_stats := jsonb_set(
+              v_stats, '{ariWins}',
+              to_jsonb((v_stats->>'ariWins')::integer + 1)
+            );
+          else
+            v_result := 'draw';
+            v_stats := jsonb_set(
+              v_stats, '{draws}',
+              to_jsonb((v_stats->>'draws')::integer + 1)
+            );
+          end if;
+
+          v_state := jsonb_set(v_state, '{result}', to_jsonb(v_result));
+          v_state := jsonb_set(v_state, '{status}', '"finished"'::jsonb);
+          v_state := jsonb_set(v_state, '{stats}', v_stats);
+        end if;
+      else
+        v_state := jsonb_set(
+          v_state,
+          '{mismatchAt}',
+          to_jsonb(v_now + interval '1.4 seconds')
+        );
+      end if;
+    end if;
+
+    v_state := jsonb_set(v_state, '{cards}', v_cards);
+    v_state := jsonb_set(v_state, '{selected}', v_selected);
+
+    update public.memory_game_rooms
+       set game_state = v_state, updated_at = v_now
+     where room_code = p_room_code;
+
+    return v_state;
+  end if;
+
+  raise exception 'Невідома дія';
+end;
+$$;
+
+revoke all on function public.vovari_memory_action(text, jsonb) from public;
+grant execute on function public.vovari_memory_action(text, jsonb) to authenticated;
+
+drop policy if exists "vovari memory select" on public.memory_game_rooms;
+
+create policy "vovari memory select"
+on public.memory_game_rooms
+for select
+to authenticated
+using (
+  auth.uid() in (
+    '5b04b7a6-0c46-4189-9cee-3f56f58663ad'::uuid,
+    '33769a72-7aed-4eaf-991a-f8e6abc73f56'::uuid
+  )
+);
+
+grant select on public.memory_game_rooms to authenticated;
