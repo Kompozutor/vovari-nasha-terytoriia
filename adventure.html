@@ -240,6 +240,7 @@ return out;
 function initial(){
 return{
 players:{Vov:0,Ari:0},
+wins:{Vov:0,Ari:0},
 turn:'Vov',
 dice:[0,0],
 finished:false,
@@ -264,6 +265,10 @@ if(!s||typeof s!=='object')return x;
 return{
 ...x,...s,
 players:{Vov:Number(s.players?.Vov)||0,Ari:Number(s.players?.Ari)||0},
+wins:{
+Vov:Number(s.wins?.Vov)||0,
+Ari:Number(s.wins?.Ari)||0
+},
 effects:{
 Vov:{...x.effects.Vov,...s.effects?.Vov},
 Ari:{...x.effects.Ari,...s.effects?.Ari}
