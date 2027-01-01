@@ -51,6 +51,39 @@ button.secondary{background:#e9e4ff}
 .realm.volcanofx{animation:quake .7s}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:9000;display:none;align-items:center;justify-content:center;font-size:clamp(42px,12vw,90px);text-shadow:0 4px 18px #000}
 .fx.show{display:flex;animation:fxpop 1.15s ease-out forwards}
+  .cardbox{
+perspective:1000px;
+transform-style:preserve-3d;
+transition:transform .7s ease,box-shadow .7s ease;
+}
+.cardbox.show{
+animation:cardAppear .55s ease-out;
+}
+.cardbox.revealed{
+transform:rotateY(360deg);
+box-shadow:0 0 28px #ffd87999;
+}
+.cardbox:not(.revealed) .cardtext{
+display:none;
+}
+.cardbox:not(.revealed){
+background:linear-gradient(135deg,#493b65,#211e32);
+border:2px solid #ffd879;
+}
+.cardbox:not(.revealed) .cardtitle{
+font-size:23px;
+text-shadow:0 0 12px #ffd87999;
+}
+#revealCardButton{
+margin-top:14px;
+}
+.cardbox.revealed #revealCardButton{
+display:none;
+}
+@keyframes cardAppear{
+0%{opacity:0;transform:scale(.65) rotateY(90deg)}
+100%{opacity:1;transform:scale(1) rotateY(0)}
+}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fxpop{0%{opacity:0;transform:scale(.5) rotate(-10deg)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4) translateY(-30px)}}
 @keyframes jglow{50%{box-shadow:0 0 24px #20ff6a99}}
@@ -95,9 +128,8 @@ button.secondary{background:#e9e4ff}
 <section class="cardbox" id="cardBox">
 <div class="cardtitle" id="cardTitle"></div>
 <div class="cardtext" id="cardText"></div>
+<button id="revealCardButton" type="button">🃏 ВІДКРИТИ КАРТУ</button>
 </section>
-<div class="modal" id="modal"><div class="modalinner"><h3 id="modalTitle">Обери дію</h3><div id="modalBody"></div></div></div>
-<div class="fx" id="fx"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
@@ -301,6 +333,31 @@ document.querySelectorAll('.token').forEach(t=>t.remove());
 put('Vov',state.players.Vov);
 put('Ari',state.players.Ari);
 if(state.pending)renderPending();else closeModal();
+  if(state.pending){
+$('cardBox').classList.add('show');
+$('cardBox').classList.toggle('revealed',state.pending.stage!=='closed');
+$('cardTitle').textContent=state.pending.card.name+' · '+({
+jungle:'🌿 Джунглі',
+safari:'🦁 Сафарі',
+sea:'🌊 Море',
+volcano:'🌋 Вулкан'
+})[state.pending.card.realm];
+$('cardText').textContent=state.pending.stage==='closed'
+?'Картка чекає на відкриття.'
+:state.pending.card.description;
+$('revealCardButton').style.display=state.pending.stage==='closed'?'block':'none';
+$('revealCardButton').disabled=state.pending.player!==myName||busy;
+}else if(state.lastCard){
+$('cardBox').classList.add('show','revealed');
+$('cardTitle').textContent=state.lastCard.name;
+$('cardText').textContent=state.lastCard.description;
+$('revealCardButton').style.display='none';
+}else{
+$('cardBox').classList.remove('show','revealed');
+$('cardText').textContent='';
+$('cardTitle').textContent='';
+$('revealCardButton').style.display='none';
+  }
 }
 
 async function save(){
@@ -362,17 +419,45 @@ return special[realm].includes(pos);
 function drawCard(p){
 let r=levelOf(state.players[p]),deck=state.decks[r];
 if(!deck||!deck.length)return;
+
 let card=deck.shift();
 deck.push(card);
+
 state.lastCard=card;
-state.pending={card,player:p,stage:'resolve'};
+state.pending={card,player:p,stage:'closed'};
+state.message=names[p]+' витягнув карту: '+card.name+'. Натисни, щоб відкрити!';
+
 fx(r);
-$('cardBox').classList.add('show');
-$('cardTitle').textContent=card.name+' · '+({jungle:'🌿 Джунглі',safari:'🦁 Сафарі',sea:'🌊 Море',volcano:'🌋 Вулкан'})[r];
-$('cardText').textContent=card.description;
-state.message='Витягнуто карту: '+card.name+'. Спочатку виконуємо її ефект.';
-resolveCard(p,card);
+show();
 }
+
+  async function revealCard(){
+if(busy||!state?.pending)return;
+
+let pending=state.pending;
+if(pending.player!==myName||pending.stage!=='closed')return;
+
+busy=true;
+try{
+pending.stage='opening';
+await save();
+
+resolveCard(pending.player,pending.card);
+
+if(state.pending){
+state.pending.stage='choice';
+await save();
+}else{
+await save();
+}
+}catch(e){
+$('status').textContent='Помилка відкриття карти: '+e.message;
+console.error(e);
+}finally{
+busy=false;
+show();
+}
+  }
 
 function ask(title,buttons){
 $('modalTitle').textContent=title;
@@ -599,9 +684,13 @@ state.leaderQueue[q]=2;
 }
 
 function renderPending(){
-if(!state?.pending||myName!==state.pending.player||$('modal').classList.contains('show'))return;
+if(!state?.pending)return;
+if(state.pending.stage!=='choice')return;
+if(myName!==state.pending.player)return;
+if($('modal').classList.contains('show'))return;
+
 let c=state.pending.card,p=state.pending.player;
-if(c&&['moveToMe','duel','swap','steal'].includes(c.effect))resolveCard(p,c);
+if(c)resolveCard(p,c);
 }
 
 async function roll(){
@@ -674,7 +763,8 @@ show();
 }
 
 $('rollButton').addEventListener('click',roll);
-
+$('revealCardButton').addEventListener('click',revealCard);
+  
 $('newGameButton').addEventListener('click',async()=>{
 if(!user||busy)return;
 if(!confirm('Почати нову спільну гру? Позиції та карти обох гравців буде скинуто.'))return;
