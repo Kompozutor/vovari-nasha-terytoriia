@@ -725,8 +725,12 @@ if(state.pending.stage!=='choice')return;
 
 async function roll(){
 if(busy||!state||state.finished)return;
-let cardRoll=!!state.pending;
-if(cardRoll){
+let duelRoll=!!state.pending&&state.pending.stage==='duelRoll';
+let cardRoll=!!state.pending&&!duelRoll;
+
+if(duelRoll){
+if(state.pending.duel.current!==myName)return;
+}else if(cardRoll){
 if(state.pending.player!==myName||state.pending.stage!=='awaitingRoll')return;
 }else if(state.turn!==myName)return;
 
@@ -734,6 +738,35 @@ busy=true;
 show();
 try{
 let p=myName,e=state.effects[p];
+
+if(duelRoll){
+let duel=state.pending.duel;
+let d=die();
+duel.rolls[myName]=d;
+state.dice=[duel.rolls.Vov||0,duel.rolls.Ari||0];
+
+if(duel.rolls[other(myName)]===null){
+duel.current=other(myName);
+state.message=names[duel.current]+' тепер кидає кубик для дуелі.';
+await save();
+return;
+}
+
+let p=state.pending.player,q=duel.opponent;
+let a=duel.rolls[p],b=duel.rolls[q];
+
+if(a>b){
+if(state.effects[q].shield)state.effects[q].shield=0;
+else setPos(q,state.players[q]-5);
+}else if(b>a){
+if(state.effects[p].shield)state.effects[p].shield=0;
+else setPos(p,state.players[p]-5);
+}
+
+finishEffect(p,'Дуель: '+a+' проти '+b+'. '+(a===b?'Нічия.':a>b?names[p]+' переміг.':names[q]+' переміг.'));
+await save();
+return;
+}
 
 if(cardRoll){
 let effect=state.pending.card.effect;
