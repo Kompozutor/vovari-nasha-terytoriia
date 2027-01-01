@@ -56,6 +56,30 @@ button{
 }
 .stats h2{text-align:center;font-size:20px}
 .stat{display:flex;justify-content:space-between;padding:8px}
+ .statTable{
+ display:grid;
+ grid-template-columns:1fr 1fr 1fr;
+ gap:12px;
+ text-align:center;
+ align-items:center;
+ padding:12px 4px;
+ font-weight:bold;
+}
+.statTable div{
+ padding:9px 3px;
+}
+.statTable div:nth-child(-n+3){
+ color:white;
+ font-size:14px;
+}
+.statTable .blue{
+ color:#3294ff;
+ font-size:22px;
+}
+.statTable .red{
+ color:#ff526f;
+ font-size:22px;
+}
 .blue{color:#55a5ff}.red{color:#ff6685}.purple{color:#d59aff}
 #result{font-size:24px;font-weight:bold;margin:18px 0}
 @media(max-width:380px){
