@@ -73,3 +73,14 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
+
+/* Наше спільне фото на головній */
+body {
+  background-image:
+    linear-gradient(rgba(8, 11, 19, 0.35), rgba(8, 11, 19, 0.55)),
+    url("./assets/home.jpg") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
