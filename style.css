@@ -8,14 +8,14 @@ h1{font-size:clamp(36px,9vw,64px);line-height:.98;letter-spacing:2px;margin:14px
 h1 span{color:#ff5368}
 .sub{color:#c7d9ed}
 .counter{
+.counter{
   text-align:center;
-  padding:20px;
+  padding:28px 16px;
   margin:16px 0 20px;
-  background:#ffffff0d;
-  border:1px solid #ffffff24;
+  background:transparent;
+  border:2px solid #ffffff90;
   border-radius:22px;
-  backdrop-filter:blur(12px);
-  box-shadow:0 18px 60px #0004;
+  box-shadow:0 8px 25px #0005;
 }
   border:2px solid #ffffff80;
   border-radius:22px;
