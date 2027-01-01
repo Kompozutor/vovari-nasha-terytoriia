@@ -486,9 +486,10 @@ ask(title,[{label:names[q],run:()=>fn(q)}]);
 function resolveCard(p,c){
 let e=state.effects[p],op=other(p),r=c.realm;
 const done=(msg,bonus=0)=>finishEffect(p,msg,bonus);
-  const waitForRoll=()=>{
+  const waitForRoll=(type='single')=>{
 state.pending.stage='awaitingRoll';
-state.message=names[p]+' має кинути кубики для ефекту карти.';
+state.pending.rollType=type;
+state.message=names[p]+' має кинути '+(type==='double'?'два кубики':'кубик')+' для ефекту карти.';
 };
 switch(c.effect){
 case'extra':done(c.name+': отримуєш додатковий хід.',1);break;
@@ -523,12 +524,9 @@ case'back5':setPos(p,state.players[p]-5);done('Назад на 5 клітино�
 case'start':setPos(p,1);done('Повернення на старт гри — клітинка 1.');break;
 case'safariStart':setPos(p,55);done('Повернення на початок Сафарі — клітинка 55.');break;
 case'seaStart':setPos(p,110);done('Повернення на початок Моря — клітинка 110.');break;
-case'doubleOrStart':{
-let a=die(),b=die();state.dice=[a,b];
-if(a!==b)setPos(p,startOf[r]);
-done(a===b?'Випав дубль! Ти залишаєшся на місці.':'Не випав дубль. Повернення на початок рівня.');
+case'doubleOrStart':
+waitForRoll('double');
 break;
-}
 case'duel':
 chooseOpponent(p,'Обери суперника для дуелі',q=>{
 let a=die(),b=die();state.dice=[a,b];
@@ -538,23 +536,17 @@ done('Дуель: '+a+' проти '+b+'. '+(a===b?'Нічия.':a>b?names[p]+' 
 });
 break;
 case'shield':e.shield=1;done('Маскування активне: захист від наступного нападу.');break;
-case'croc':{
-let d=die();state.dice=[d,0];
-if(d<=3)setPos(p,state.players[p]-5);else setPos(p,state.players[p]+2);
-done('Крокодил: випало '+d+'. '+(d<=3?'Назад на 5.':'Вперед на 2.'));
+case'croc':
+waitForRoll();
 break;
-}
 case'earthquake':
 for(let q of ['Vov','Ari'])if(levelOf(state.players[q])==='jungle')setPos(q,state.players[q]-2);
 done('Землетрус! Усі в Джунглях відступили на 2.');
 fx('jungle','🌿💥');
 break;
-case'rob':{
-let d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
-if(state.effects[op].shield)state.effects[op].shield=0;else setPos(op,state.players[op]-d);
-done('Пограбування: '+names[p]+' +'+d+', '+names[op]+' −'+d+'.');
+case'rob':
+waitForRoll();
 break;
-}
 case'swap':
 chooseOpponent(p,'З ким помінятися місцями?',q=>{
 let a=state.players[p];
@@ -571,18 +563,12 @@ else if(b>a){setPos('Ari',b-10);setPos('Vov',a+10);}
 done('Прокляття останнього виконано.');
 break;
 }
-case'mirage':{
-let d=die();state.dice=[d,0];
-if(d%2===0)setPos(p,state.players[p]+6);else setPos(p,state.players[p]-3);
-done('Міраж: випало '+d+'. '+(d%2===0?'+6 вперед.':'−3 назад.'));
+case'mirage':
+waitForRoll();
 break;
-}
-case'bermuda':{
-let d=die();state.dice=[d,0];
-setPos(p,state.players[p]+(d%2===0?10:-10));
-done('Бермудський трикутник: '+d+'. '+(d%2===0?'+10 вперед.':'−10 назад.'));
+case'bermuda':
+waitForRoll();
 break;
-}
 case'tsunami':
 for(let q of ['Vov','Ari'])if(levelOf(state.players[q])==='sea')setPos(q,state.players[q]-5);
 done('Цунамі! Усі гравці на Морі відступили на 5.');
