@@ -63,3 +63,13 @@ button.secondary{width:auto;margin:0;background:#ffffff18;border:1px solid #ffff
     box-shadow: 0 5px 20px #ff536855;
   }
 }
+/* Фото для головної сторінки ВОВАРІ */
+body {
+  background-image:
+    linear-gradient(rgba(8, 11, 19, 0.48), rgba(8, 11, 19, 0.65)),
+    url("home.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
