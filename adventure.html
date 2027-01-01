@@ -108,7 +108,7 @@ display:none;
 @keyframes sandshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @keyframes waveshake{50%{transform:translateY(-3px)}}
 @keyframes quake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
-@media(max-width:500px){body{padding:5px}h1{font-size:18px}..realm img{height:155px}.realm{border-width:1px;border-radius:8px}.token{width:18px;height:18px;font-size:9px}.panel{padding:9px}.players{gap:5px}.player{padding:7px}button{font-size:15px;padding:13px}}
+@media(max-width:500px){body{padding:5px}h1{font-size:18px}.realm img{height:155px}.realm{border-width:1px;border-radius:8px}.token{width:18px;height:18px;font-size:9px}.panel{padding:9px}.players{gap:5px}.player{padding:7px}button{font-size:15px;padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -360,51 +360,6 @@ if(e.skip)a.push('⏭️ Пропуск: '+e.skip);
 return a.join('<br>');
 }
 
-function show(){
-if(!state)return;
-$('vovPosition').textContent=state.players.Vov;
-$('ariPosition').textContent=state.players.Ari;
-$('vovEffects').innerHTML=effectsText('Vov');
-$('ariEffects').innerHTML=effectsText('Ari');
-$('dice').textContent=state.dice[0]?'🎲 '+state.dice[0]+'　🎲 '+state.dice[1]:'🎲 🎲';
-$('turnText').textContent=state.finished?'🏆 Переможець: '+state.winner:'Зараз ходить: '+names[state.turn];
-  $('vovWins').textContent=state.wins?.Vov||0;
-$('ariWins').textContent=state.wins?.Ari||0;
-$('status').textContent=state.message||'Гра триває.';
-$('rollButton').disabled=!user||busy||state.finished||state.turn!==myName||!!state.pending;
-$('newGameButton').disabled=!user||busy;
-document.querySelectorAll('.token').forEach(t=>t.remove());
-put('Vov',state.players.Vov);
-put('Ari',state.players.Ari);
-if(state.pending)renderPending();else closeModal();
-if(state.pending){
-const cardRealm=document.querySelector('[data-realm="'+state.pending.card.realm+'"]');
-if(cardRealm && $('cardBox').parentElement!==cardRealm){
-cardRealm.appendChild($('cardBox'));
-}
-$('cardBox').classList.add('show');
-$('cardBox').classList.toggle('revealed',state.pending.stage!=='closed');
-$('cardTitle').textContent=state.pending.card.name+' · '+({
-jungle:'🌿 Джунглі',
-safari:'🦁 Сафарі',
-sea:'🌊 Море',
-volcano:'🌋 Вулкан'
-})[state.pending.card.realm];
-$('cardText').textContent=state.pending.stage==='closed'
-?'Картка чекає на відкриття.'
-:state.pending.card.description;
-$('revealCardButton').style.display=state.pending.stage==='closed'?'block':'none';
-$('revealCardButton').disabled=state.pending.player!==myName||busy;
-}else{
-if($('cardBox').parentElement!==cardHome){
-cardHome.appendChild($('cardBox'));
-}
-$('cardBox').classList.remove('show','revealed');
-$('cardText').textContent='';
-$('cardTitle').textContent='';
-$('revealCardButton').style.display='none';
-}
-}
 
 async function save(){
 let now=new Date().toISOString();
@@ -488,7 +443,8 @@ if(pending.player!==myName||pending.stage!=='closed')return;
 busy=true;
 try{
 pending.stage='choice';
-state.message=names[myName]+' відкрив карту. Очікується виконання ефекту.';
+state.message=names[myName]+' відкрив карту.';
+resolveCard(pending.player,pending.card);
 await save();
 }catch(e){
 $('status').textContent='Помилка відкриття карти: '+e.message;
@@ -557,16 +513,10 @@ setPos(p,best>=0?base+best+1:pos+1);
 done('Стрибок! Фішка переміщується вертикально на сектор вище.');
 break;
 }
-case'oneForward':{
-let d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
-done('Кубик: '+d+'. Рух уперед на '+d+'.');
+case'oneForward':
+case'oneBack':
+waitForRoll();
 break;
-}
-case'oneBack':{
-let d=die();state.dice=[d,0];setPos(p,state.players[p]-d);
-done('Кубик: '+d+'. Рух назад на '+d+'.');
-break;
-}
 case'skip':e.skip++;done('Наступний хід буде пропущено.');break;
 case'back3':setPos(p,state.players[p]-3);done('Назад на 3 клітинки.');break;
 case'back5':setPos(p,state.players[p]-5);done('Назад на 5 клітинок.');break;
@@ -733,11 +683,35 @@ if(state.pending.stage!=='choice')return;
 }
 
 async function roll(){
-if(busy||!state||state.finished||state.turn!==myName||state.pending)return;
+if(busy||!state||state.finished)return;
+let cardRoll=!!state.pending;
+if(cardRoll){
+if(state.pending.player!==myName||state.pending.stage!=='awaitingRoll')return;
+}else if(state.turn!==myName)return;
+
 busy=true;
 show();
 try{
-let p=myName,e=state.effects[p],d1=die(),d2=die(),sum=d1+d2;
+let p=myName,e=state.effects[p];
+
+if(cardRoll){
+let effect=state.pending.card.effect;
+let d=die();
+state.dice=[d,0];
+
+if(effect==='oneForward'){
+setPos(p,state.players[p]+d);
+finishEffect(p,'Попутний вітер: випало '+d+'. Вперед на '+d+' кроків.');
+}else if(effect==='oneBack'){
+setPos(p,state.players[p]-d);
+finishEffect(p,'Хижа ліана: випало '+d+'. Назад на '+d+' кроків.');
+}
+
+await save();
+return;
+}
+
+let d1=die(),d2=die(),sum=d1+d2;
 state.dice=[d1,d2];
 
 if(e.sandTrap){
