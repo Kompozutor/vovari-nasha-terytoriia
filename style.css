@@ -63,22 +63,12 @@ button.secondary{width:auto;margin:0;background:#ffffff18;border:1px solid #ffff
     box-shadow: 0 5px 20px #ff536855;
   }
 }
-/* Фото для головної сторінки ВОВАРІ */
-body {
-  background-image:
-    linear-gradient(rgba(8, 11, 19, 0.48), rgba(8, 11, 19, 0.65)),
-    url("assets/home.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-}
 
 /* Наше спільне фото на головній */
 body {
   background-image:
-    linear-gradient(rgba(8, 11, 19, 0.35), rgba(8, 11, 19, 0.55)),
-    url("home.jpg");
+    linear-gradient(rgba(8, 11, 19, 0.20), rgba(8, 11, 19, 0.35)),
+    url("https://kompozutor.github.io/vovari-nasha-terytoriia/home.jpg");
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
