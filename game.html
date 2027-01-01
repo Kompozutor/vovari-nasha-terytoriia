@@ -6,123 +6,340 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171525">
 <title>ВОВАРІ — Знайди пару</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:14px;min-height:100vh;background:#171525;color:white;font-family:Arial,sans-serif;text-align:center}
-h1{color:#ffd879;font-size:25px;margin:12px 0 5px}
-.subtitle{color:#ddd;margin-bottom:18px}
-.panel{max-width:480px;margin:12px auto;padding:15px;background:#29243e;border:1px solid #ffffff33;border-radius:16px}
-.turn{font-size:20px;font-weight:bold;color:#ffd879;margin:10px 0}
-.players{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.player{padding:12px 5px;border-radius:12px;background:#171525;border:2px solid #ffffff33}
-.player.active{border-color:#ffd879;box-shadow:0 0 12px #ffd87966}
-.player strong{display:block;font-size:17px;margin-bottom:7px}
-.score{font-size:30px;color:#ffd879;font-weight:bold}
-.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:18px auto}
-.card{aspect-ratio:1;border:2px solid #ffd87988;border-radius:13px;background:linear-gradient(145deg,#443858,#29243e);color:#ffd879;font-size:clamp(27px,8vw,42px);display:flex;justify-content:center;align-items:center;cursor:pointer;user-select:none;box-shadow:0 3px 8px #0005}
-.card.open,.card.matched{background:#fff0cf;border-color:#ffd879}
-.card.matched{opacity:.55;cursor:default}
-button{display:block;width:100%;max-width:440px;margin:12px auto;padding:15px;border:0;border-radius:12px;background:#ffd879;color:#171525;font-size:17px;font-weight:bold;cursor:pointer}
-.status{min-height:45px;line-height:1.5;color:#eee;margin:12px 0}
-@media(max-width:380px){body{padding:8px}.board{gap:7px}.card{border-radius:9px}}
+
+body{
+ margin:0;
+ min-height:100vh;
+ padding:14px;
+ background:#171525;
+ color:#fff;
+ font-family:Arial,sans-serif;
+ text-align:center;
+}
+
+header{padding:12px 0 8px}
+h1{margin:0;color:#ffd879;font-size:27px}
+.subtitle{margin-top:7px;color:#e8d9ff;font-size:15px}
+
+.panel{
+ max-width:470px;
+ margin:13px auto;
+ padding:15px;
+ background:#29243e;
+ border:1px solid #ffffff30;
+ border-radius:18px;
+}
+
+.turn{
+ color:#ffd879;
+ font-size:20px;
+ font-weight:bold;
+ margin:4px 0 14px;
+}
+
+.players{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.player{
+ background:#171525;
+ border:2px solid #ffffff30;
+ border-radius:14px;
+ padding:12px 5px;
+}
+
+.player.active{border-color:#ffd879;box-shadow:0 0 12px #ffd87955}
+.player strong{font-size:18px}
+.score{font-size:34px;font-weight:bold;color:#ffd879;margin:6px}
+.player small{color:#ccc}
+
+.status{
+ min-height:45px;
+ margin:13px 0 0;
+ line-height:1.45;
+ color:#fff;
+}
+
+.board{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:9px;
+ width:100%;
+ max-width:440px;
+ margin:18px auto;
+}
+
+.card{
+ aspect-ratio:1;
+ min-width:0;
+ border:2px solid #a78acb;
+ border-radius:14px;
+ background:linear-gradient(145deg,#51416d,#29243e);
+ color:#ffd879;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ cursor:pointer;
+ user-select:none;
+ box-shadow:0 4px 9px #0005;
+ transition:transform .15s,background .2s;
+ padding:3px;
+}
+
+.card:active{transform:scale(.95)}
+.card .symbol{font-size:clamp(27px,8vw,43px)}
+.card .name{font-size:clamp(8px,2.5vw,11px);margin-top:4px;color:#49375e;font-weight:bold}
+.card.open,.card.matched{
+ background:#fff0cf;
+ border-color:#ffd879;
+}
+.card.matched{opacity:.65;cursor:default}
+.card .back{font-size:clamp(27px,8vw,42px)}
+
+button{
+ width:100%;
+ max-width:440px;
+ padding:15px;
+ margin:7px auto;
+ border:0;
+ border-radius:13px;
+ background:#ffd879;
+ color:#171525;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:active{transform:scale(.98)}
+button.secondary{
+ background:#51416d;
+ color:#fff;
+ border:1px solid #bda5df;
+}
+
+.result{
+ display:none;
+ padding:18px 12px;
+ margin-top:14px;
+ border:2px solid #ffd879;
+ border-radius:15px;
+ background:#171525;
+}
+.result.show{display:block}
+.result h2{color:#ffd879;margin:0 0 10px;font-size:25px}
+.result p{line-height:1.5;margin:7px 0}
+
+.rules{
+ max-width:470px;
+ margin:14px auto;
+ color:#cfc8dd;
+ font-size:13px;
+ line-height:1.5;
+}
+
+@media(max-width:360px){
+ body{padding:8px}
+ .board{gap:6px}
+ .card{border-radius:10px}
+ .panel{padding:11px}
+}
 </style>
 </head>
+
 <body>
 
-<h1>💙 ВОВАРІ ❤️</h1>
-<div class="subtitle">ЗНАЙДИ ПАРУ 🫦</div>
+<header>
+ <h1>💙 ВОВАРІ ❤️</h1>
+ <div class="subtitle">ЗНАЙДИ ПАРУ 🫦</div>
+</header>
 
 <section class="panel">
-<div class="turn" id="turn">Хід: ВОВ 💙</div>
-<div class="players">
-<div class="player active" id="vovPlayer">
-<strong>💙 ВОВ</strong>
-<div class="score" id="vovScore">0</div>
-<small>Знайдено пар</small>
-</div>
-<div class="player" id="ariPlayer">
-<strong>❤️ АРІ</strong>
-<div class="score" id="ariScore">0</div>
-<small>Знайдено пар</small>
-</div>
-</div>
-<div class="status" id="status">Відкрий дві картки та знайди однакові!</div>
+ <div class="turn" id="turn">Хід: ВОВ 💙</div>
+
+ <div class="players">
+  <div class="player active" id="vovPlayer">
+   <strong>💙 ВОВ</strong>
+   <div class="score" id="vovScore">0</div>
+   <small>Знайдено пар</small>
+  </div>
+
+  <div class="player" id="ariPlayer">
+   <strong>❤️ АРІ</strong>
+   <div class="score" id="ariScore">0</div>
+   <small>Знайдено пар</small>
+  </div>
+ </div>
+
+ <div class="status" id="status">
+  Відкрий дві картки та знайди однакові!
+ </div>
+
+ <div class="result" id="result">
+  <h2 id="resultTitle">🏆 Перемога!</h2>
+  <p id="resultText"></p>
+  <button onclick="newGame()">🔄 ГРАТИ ЗАНОВО</button>
+ </div>
 </section>
 
 <div class="board" id="board"></div>
 
 <section class="panel">
-<div id="result">Усього пар: 0 із 8</div>
-<button onclick="newGame()">🔄 НОВА ГРА</button>
+ <div id="progress">Знайдено пар: 0 із 8</div>
+ <button onclick="newGame()">🔄 НОВА ГРА</button>
+ <button class="secondary" onclick="newGame()">🎮 ГРАТИ ЗАНОВО</button>
 </section>
 
-<script>
-const symbols=["❤️","⭐","💌","💙","🌹","🐻","🦋","😘"];
+<div class="rules">
+ Знайди всі 8 пар! За правильну пару отримуєш очко й ходиш ще раз.
+ Якщо картки різні — хід переходить супернику.
+ Перемагає той, хто знайде більше пар!
+</div>
 
-let cards=[],first=null,second=null,locked=false;
-let turn="Vov",scores={Vov:0,Ari:0},matched=0;
+<script>
+const pairs=[
+ {symbol:"🏡",name:"Наш будинок"},
+ {symbol:"🐕",name:"Наш песик"},
+ {symbol:"🐈",name:"Наш котик"},
+ {symbol:"💍",name:"Наше кохання"},
+ {symbol:"💐",name:"Квіти у дворі"},
+ {symbol:"💑",name:"Ми разом"},
+ {symbol:"🎁",name:"Наші подарунки"},
+ {symbol:"💋",name:"Наші поцілунки"}
+];
+
+let first=null;
+let second=null;
+let locked=false;
+let turn="Vov";
+let scores={Vov:0,Ari:0};
+let matched=0;
+let gameFinished=false;
 
 const board=document.getElementById("board");
 
 function shuffle(array){
- for(let i=array.length-1;i>0;i--){
+ const result=[...array];
+ for(let i=result.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
-  [array[i],array[j]]=[array[j],array[i]];
+  [result[i],result[j]]=[result[j],result[i]];
  }
- return array;
+ return result;
 }
 
 function newGame(){
- cards=shuffle([...symbols,...symbols]);
- first=null;second=null;locked=false;
- turn="Vov";matched=0;
+ first=null;
+ second=null;
+ locked=false;
+ turn="Vov";
  scores={Vov:0,Ari:0};
- document.getElementById("status").textContent="Відкрий дві картки та знайди однакові!";
- document.getElementById("result").textContent="Усього пар: 0 із 8";
+ matched=0;
+ gameFinished=false;
+
+ document.getElementById("result").classList.remove("show");
+ document.getElementById("status").textContent=
+  "Відкрий дві картки та знайди однакові!";
+ document.getElementById("progress").textContent=
+  "Знайдено пар: 0 із 8";
+
  board.innerHTML="";
 
- cards.forEach((symbol,index)=>{
+ const deck=shuffle([
+  ...pairs.map((pair,index)=>({...pair,id:index})),
+  ...pairs.map((pair,index)=>({...pair,id:index}))
+ ]);
+
+ deck.forEach((pair,index)=>{
   const card=document.createElement("div");
   card.className="card";
-  card.textContent="❔";
-  card.dataset.symbol=symbol;
+  card.dataset.id=pair.id;
+  card.dataset.symbol=pair.symbol;
+  card.dataset.name=pair.name;
   card.dataset.index=index;
+
+  card.innerHTML='<span class="back">❔</span>';
   card.addEventListener("click",()=>openCard(card));
   board.appendChild(card);
  });
+
  update();
 }
 
-function openCard(card){
- if(locked||card.classList.contains("open")||card.classList.contains("matched"))return;
+function reveal(card){
  card.classList.add("open");
- card.textContent=card.dataset.symbol;
+ card.innerHTML=
+  `<span class="symbol">${card.dataset.symbol}</span>
+   <span class="name">${card.dataset.name}</span>`;
+}
 
- if(!first){first=card;return}
- second=card;locked=true;
+function hide(card){
+ card.classList.remove("open");
+ card.innerHTML='<span class="back">❔</span>';
+}
 
- if(first.dataset.symbol===second.dataset.symbol){
-  setTimeout(()=>{
-   first.classList.add("matched");
-   second.classList.add("matched");
-   scores[turn]++;
-   matched++;
-   first=null;second=null;locked=false;
-   document.getElementById("status").textContent="🎉 Є пара! Твій хід продовжується.";
-   document.getElementById("result").textContent=`Усього пар: ${matched} із 8`;
-   update();
-   if(matched===8)finishGame();
-  },450);
- }else{
-  document.getElementById("status").textContent="Не збіглися! Тепер хід суперника.";
+function openCard(card){
+ if(locked||gameFinished||
+    card.classList.contains("open")||
+    card.classList.contains("matched"))return;
+
+ reveal(card);
+
+ if(!first){
+  first=card;
+  return;
+ }
+
+ second=card;
+ locked=true;
+
+ if(first.dataset.id===second.dataset.id){
+  document.getElementById("status").textContent=
+   "🎉 Чудова пара! Ти отримуєш очко і ходиш ще раз!";
+
   setTimeout(()=>{
    first.classList.remove("open");
    second.classList.remove("open");
-   first.textContent="❔";
-   second.textContent="❔";
-   first=null;second=null;locked=false;
+   first.classList.add("matched");
+   second.classList.add("matched");
+
+   scores[turn]++;
+   matched++;
+
+   first=null;
+   second=null;
+   locked=false;
+
+   document.getElementById("progress").textContent=
+    `Знайдено пар: ${matched} із 8`;
+
+   update();
+
+   if(matched===8){
+    finishGame();
+   }
+  },450);
+
+ }else{
+  document.getElementById("status").textContent=
+   "Не збіглися! Запам'ятай картки. Хід переходить супернику.";
+
+  setTimeout(()=>{
+   hide(first);
+   hide(second);
+
+   first=null;
+   second=null;
+   locked=false;
+
    turn=turn==="Vov"?"Ari":"Vov";
    update();
+
+   document.getElementById("status").textContent=
+    turn==="Vov"?"Тепер ходить ВОВ 💙":"Тепер ходить АРІ ❤️";
   },1100);
  }
 }
@@ -130,20 +347,50 @@ function openCard(card){
 function update(){
  document.getElementById("vovScore").textContent=scores.Vov;
  document.getElementById("ariScore").textContent=scores.Ari;
- document.getElementById("turn").textContent=turn==="Vov"?"Хід: ВОВ 💙":"Хід: АРІ ❤️";
- document.getElementById("vovPlayer").classList.toggle("active",turn==="Vov");
- document.getElementById("ariPlayer").classList.toggle("active",turn==="Ari");
+
+ document.getElementById("turn").textContent=
+  gameFinished?"ГРУ ЗАВЕРШЕНО!":
+  turn==="Vov"?"Хід: ВОВ 💙":"Хід: АРІ ❤️";
+
+ document.getElementById("vovPlayer").classList.toggle(
+  "active",turn==="Vov"&&!gameFinished
+ );
+
+ document.getElementById("ariPlayer").classList.toggle(
+  "active",turn==="Ari"&&!gameFinished
+ );
 }
 
 function finishGame(){
- let message=scores.Vov>scores.Ari?"🏆 ПЕРЕМІГ ВОВ! 💙":
- scores.Ari>scores.Vov?"🏆 ПЕРЕМОГЛА АРІ! ❤️":
- "🤝 НІЧИЯ! У ВАС РІВНИЙ РАХУНОК!";
- document.getElementById("turn").textContent="ГРУ ЗАВЕРШЕНО!";
- document.getElementById("status").textContent=message;
+ gameFinished=true;
+ locked=true;
+
+ const title=document.getElementById("resultTitle");
+ const text=document.getElementById("resultText");
+
+ if(scores.Vov>scores.Ari){
+  title.textContent="🏆 ПЕРЕМІГ ВОВ! 💙";
+  text.textContent=
+   `Вов знайшов ${scores.Vov} пар, Арі — ${scores.Ari}. Вітаємо з перемогою!`;
+ }else if(scores.Ari>scores.Vov){
+  title.textContent="🏆 ПЕРЕМОГЛА АРІ! ❤️";
+  text.textContent=
+   `Арі знайшла ${scores.Ari} пар, Вов — ${scores.Vov}. Вітаємо з перемогою!`;
+ }else{
+  title.textContent="🤝 НІЧИЯ!";
+  text.textContent=
+   `Вов і Арі знайшли по ${scores.Vov} пар. Справжня командна гра!`;
+ }
+
+ document.getElementById("status").textContent=
+  "Усі 8 пар знайдено! Дякуємо за гру ❤️";
+
+ document.getElementById("result").classList.add("show");
+ update();
 }
 
 newGame();
 </script>
+
 </body>
 </html>
