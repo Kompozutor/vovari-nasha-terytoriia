@@ -1,960 +1,995 @@
 
 <!doctype html>
 <html lang="uk">
-<head>
+<заголовок>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171525">
-<title>ВОВАРІ — Знайди пару</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-
-<style>
+<meta name="viewport" content="width=ширина пристрою,початкова масштабування=1">
+<meta name="колір-теми" content="#171525">
+<title>ВОВАРІ — Подорож крізь 4 стихії</title>
+<стиль>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  padding:5px 9px 12px;
-  min-height:100vh;
-  background:radial-gradient(ellipse at top,#26345f,#171525 65%,#0b0b13);
-  color:#fff;
-  font-family:Arial,sans-serif;
-  text-align:center;
-}
-
-main{width:100%;max-width:520px;margin:0 auto}
-h1{font-size:23px;margin:4px 0 1px}
-h2{font-size:16px;margin:0 0 5px}
-
-.panel{
-  background:#25213a;
-  padding:9px;
-  border:1px solid #494166;
-  border-radius:16px;
-  margin:6px 0;
-  box-shadow:0 5px 18px #0005;
-}
-
-input,button{
-  padding:12px;
-  border:0;
-  border-radius:10px;
-  margin:4px;
-  font-size:16px;
-}
-
-input{width:90%;background:#fff;color:#222}
-
-button{
-  cursor:pointer;
-  font-weight:bold;
-  touch-action:manipulation;
-  -webkit-tap-highlight-color:transparent;
-}
-
-.loginButton{background:#a34c83;color:#fff}
-.hidden{display:none!important}
-
-#message{
-  min-height:24px;
-  line-height:1.3;
-  margin:5px 0;
-  font-size:14px;
-}
-
-#turn{font-size:16px;font-weight:bold;margin:5px 0}
-#welcome{margin:2px 0 5px;font-size:13px;color:#d7d0ed}
-
-.players{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-  margin:5px 0;
-}
-
-.player{
-  padding:7px 5px;
-  border-radius:12px;
-  font-weight:bold;
-  background:#302c45;
-  font-size:15px;
-}
-
-.player.vov{border:2px solid #398cff;color:#8fc5ff}
-.player.ari{border:2px solid #f04470;color:#ff9bb1}
-.player.active{box-shadow:0 0 12px currentColor}
-
-#board{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:7px;
-  margin:8px auto 7px;
-  width:100%;
-}
-
-.card{
-  width:100%;
-  aspect-ratio:1;
-  min-width:0;
-  margin:0;
-  padding:0;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:linear-gradient(145deg,#211d35,#151323);
-  border:2px solid #51466f;
-  border-radius:12px;
-  box-shadow:0 4px 8px #0008;
-  transition:transform .2s,background .2s,border-color .2s;
-}
-
-.card:active{transform:scale(.94)}
-
-.card-icon{
-  display:block;
-  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
-  font-size:clamp(39px,11vw,58px);
-  line-height:1.15;
-  font-weight:normal;
-  text-shadow:none;
-  filter:none;
-}
-
-.card:not(.open):not(.matched) .card-icon{
-  font-size:clamp(30px,8vw,42px);
-}
-
-.card.open{
-  background:#29243d;
-  border:2px solid #a78bfa;
-  box-shadow:0 0 12px #a78bfa44;
-  animation:reveal .25s ease;
-}
-
-.card.matched{
-  background:#29243d;
-  border:2px solid #55d48b;
-  box-shadow:0 0 12px #55d48b55;
-  animation:reveal .25s ease;
-}
-
-.card:disabled{opacity:1;cursor:default}
-
-@keyframes reveal{
-  from{transform:scale(.82)}
-  to{transform:scale(1)}
-}
-
-@keyframes winnerGlow{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.06);filter:brightness(1.5)}
-}
-
-.winnerGlow{animation:winnerGlow .65s ease 2}
-
-#result{
-  font-weight:bold;
-  min-height:22px;
-  margin:4px 0;
-  font-size:15px;
-}
-
-#restart{
-  background:#a34c83;
-  color:white;
-  width:90%;
-  padding:11px;
-  margin:5px auto;
-}
-
-#logout{background:#39334e;color:white;padding:9px 18px;margin:3px}
-.statsTitle{margin:3px 0 7px;font-size:15px}
-.statsPanel{margin-top:9px;padding:8px}
-
-table{
-  width:100%;
-  border-collapse:separate;
-  border-spacing:4px;
-  table-layout:fixed;
-}
-
-th,td{padding:9px 4px;border-radius:8px}
-th{background:#39334e;color:#fff;font-size:13px}
-td{font-weight:bold;font-size:15px}
-td.name{background:#302c45}
-
-td.vovCell{
-  background:#183f70;
-  color:#b9dcff;
-  border:1px solid #398cff;
-}
-
-td.ariCell{
-  background:#6c203b;
-  color:#ffd0dc;
-  border:1px solid #f04470;
-}
-
-.small{font-size:11px;color:#c5bfd8;margin:5px 0 1px}
-
-@media(max-width:380px){
-  body{padding:4px 6px 10px}
-  #board{gap:5px;margin:6px auto}
-  .card{border-radius:10px}
-  .card-icon{font-size:clamp(35px,10vw,48px)}
-  .player{padding:6px 3px}
-  .panel{padding:7px}
-}
+тіло{маржа:0;заповнення:10px;фон:#171525;колір:#fff;шрифт:15px Arial,беззасічковий;вирівнювання тексту:по центру}
+h1{розмір-шрифту:22px;колір:#ffd879;поле:8px 0}
+.sub{колір:#ddd;нижній відрізок:12px}
+.board{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.realm{позиція:відносна;мін.ширина:0;переповнення:приховано;бордер:2px суцільний;радіус бордера:12px;ізоляція:ізолювати;фон:#29243e;мін.висота:130px}
+.realm зображення{дисплеї:блок;ширина:100%;висота:145px;розташування об'єкта:обкладинка;курсор:збільшення}
+.realm[data-realm=джунглі]{border-color:#36d66b;box-shadow:0 0 14px #20ff6a55;animation:jglow 3s infinite}
+.realm[data-realm=safari]{border-color:#e9b34b;box-shadow:0 0 14px #ffc24755;animation:sglow 3.5s нескінченно}
+.realm[data-realm=море]{колір-бордера:#71db9a;тінь-боксу:0 0 14px #71db9a55;анімація:свічення wglow 3s нескінченно}
+.realm[data-realm=вулкан]{border-color:#ff5938;box-shadow:0 0 14px #ff351055;animation:vglow 2.5s нескінченно}
+.realm:after{content:attr(data-title);position:absolute;left:7px;top:6px;padding:5px 8px;border-radius:8px;background:#10101dcc;font-weight:bold;font-size:13px;pointer-events:none}
+.token{позиція:абсолютна;ширина:21px;висота:21px;бордер:2px суцільний білий;радіус бордера:50%;дисплеї:flex;вирівнювання елементів:по центру;об'єм контенту:по центру;розмір шрифту:10px;вага шрифту:болд;трансформація:переклад(-50%,-50%);тінь-боксу:0 1px 7px #000;z-index:5;події-вказівника:ні}
+.token.vov{фон:#167bff}
+.token.ari{фон:#e52d55}
+.panel{макс. ширина:700px;маржа:12px авто;заповнення:13px;фон:#29243e;бордер:1px суцільний #ffffff44;радіус бордера:14px}
+.panel h2{поле:3px 0 10px;колір:#ffd879;розмір-шрифту:19px}
+.dice{розмір-фонту:40px;мін-висота:52px;поле:6px}
+#повернутиТекст{шрифт:жирний;розмір шрифту:17px;поле:8px}
+.status{висота рядка: 1.5; мінімальна висота: 26px; маржа: 10px 0; переповнення-перенесення: будь-де}
+кнопка{display:block;width:100%;max-width:440px;margin:8px auto;padding:14px;background:#ffd879;color:#171525;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+кнопка:вимкнено{непрозорість:.4;курсор:недозволено}
+кнопка.вторинний{фон:#e9e4ff}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.player{padding:10px;border-radius:10px;background:#171525;border:2px solid #ffffff33}
+.player strong{display:block;font-size:18px;margin-bottom:6px}
+.позиція{розмір-фонту:25px;колір:#ffd879}
+.small{розмір-фонту:12px;колір:#bbb;висота-лінії:1.5}
+.effects{margin-top:7px;color:#f5d68b;font-size:12px;line-height:1.4}
+.cardbox{макс. ширина:700px;маржа:12px авто;заповнення:14px;фон:лінійний градієнт(145deg,#38304d,#211e32);бордер:1px суцільний #ffd87988;радіус бордера:14px;дисплей:ні}
+.cardbox.show{display:block;animation:pop плавне завершення .35s}
+.cardtitle{розмір-фонту:20px; колір:#ffd879; вага-фонту:жирний; нижній відрізок:8px}
+.cardtext{висота рядка: 1.5}
+.modal{позиція:фіксована;вставка:0;фон:#090812eF;z-index:10000;дисплеї:ні;вирівнювання елементів:по центру;вирівнювання вмісту:по центру;заповнення:16px}
+.modal.show{display:flex}
+.modalinner{ширина:мін(440px,100%);заповнення:18px;фон:#29243e;бордер:1px суцільний #ffd879;радіус бордера:15px}
+.modalinner h3{колір:#ffd879;поле:0 0 10px}
+.modalinner button{margin:7px auto}
+.realm.junglefx{анімація:ліфшавлення .7s}
+.realm.safarifx{анімація:піщаний трясіння .7s}
+.realm.seafx{анімація: хвильова шейк .8s}
+.realm.volcanofx{анімація:землетрус .7s}
+.fx{позиція:фіксована;вставка:0;події-вказівника:ні;z-index:9000;дисплеї:ні;вирівнювання-інструментів:по центру;вирівнювання-контенту:по центру;розмір-шрифту:затискач(42px,12vw,90px);тінь-тексту:0 4px 18px #000}
+.fx.show{display:flex;animation:fxpop 1.15s поступове перемотування вперед}
+@keyframes виштовхує{з{transform:scale(.85);opacity:0}до{transform:scale(1);opacity:1}}
+@keyframes fxpop{0%{opacity:0;transform:scale(.5) rotate(-10deg)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4) translateY(-30px)}}
+@keyframes jglow{50%{box-shadow:0 0 24px #20ff6a99}}
+@keyframes світіння{50%{box-shadow:0 0 24px #ffc247aa}}
+@keyframes wglow{50%{box-shadow:0 0 25px #71db9aff}}
+@keyframes vglow{50%{box-shadow:0 0 28px #ff3510cc}}
+@keyframes leafshake{25%{transform:rotate(-1deg)}75%{transform:rotate(1deg)}}
+@keyframes піщаний трясок{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes хвильова струшування{50%{трансформація:трансляціяY(-3px)}}
+@keyframes quake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
+@media(max-width:500px){body{padding:5px}h1{font-size:18px}.realm img{height:115px}.realm{border-width:1px;border-radius:8px}.token{width:18px;height:18px;font-size:9px}.panel{padding:9px}.players{gap:5px}.player{padding:7px}button{font-size:15px;padding:13px}}
+@media(prefers-reduced-motion:reduce){*,*:до,*:після{анімація:немає!важливого;перехід:немає!важливого}}
 </style>
 </head>
+<тіло>
+<заголовок>
+<h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
+<div class="sub">ВОВ 💙 АРІ ❤️ — НАША ПРИГОДА</div>
+</заголовок>
 
-<body>
-<main>
-
-<h1>💙 ВОВАРІ ❤️</h1>
-<h2>ЗНАЙДИ ПАРУ</h2>
-
-<section id="login" class="panel">
-  <h3>Увійдіть у свій акаунт</h3>
-
-  <form id="loginForm">
-    <input id="email" type="email" placeholder="Електронна пошта" required>
-    <input id="password" type="password" placeholder="Пароль" required>
-    <button class="loginButton" type="submit">Увійти</button>
-  </form>
-
-  <p id="loginMessage"></p>
-
-  <button type="button" id="forgotPassword">Забули пароль?</button>
-
-  <div id="recovery" class="hidden">
-    <h3>Встановити новий пароль</h3>
-    <form id="recoveryForm">
-      <input id="newPassword" type="password" placeholder="Новий пароль" minlength="6" required>
-      <button class="loginButton" type="submit">Зберегти новий пароль</button>
-    </form>
-    <p id="recoveryMessage"></p>
-  </div>
-</section>
-
-<section id="game" class="panel hidden">
-  <p id="welcome"></p>
-
-  <div class="players">
-    <div id="vovPlayer" class="player vov">
-      💙 ВОВ
-      <div id="vovScore">0</div>
-    </div>
-
-    <div id="ariPlayer" class="player ari">
-      ❤️ АРІ
-      <div id="ariScore">0</div>
-    </div>
-  </div>
-
-  <p id="turn">Хід: Вов</p>
-  <div id="board"></div>
-  <p id="message">Знайдіть усі пари!</p>
-  <p id="result"></p>
-
-  <button id="restart" type="button">Нова гра</button>
-  <br>
-  <button id="logout" type="button">Вийти</button>
-
-  <div class="panel statsPanel">
-    <h3 class="statsTitle">🏆 ЗАГАЛЬНИЙ РАХУНОК</h3>
-
-    <table>
-      <thead>
-        <tr>
-          <th></th>
-          <th>Виграш</th>
-          <th>Нічия</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="name">💙 Вов</td>
-          <td class="vovCell" id="vovWins">0</td>
-          <td class="vovCell" id="vovDraws">0</td>
-        </tr>
-        <tr>
-          <td class="name">❤️ Арі</td>
-          <td class="ariCell" id="ariWins">0</td>
-          <td class="ariCell" id="ariDraws">0</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <p class="small">Статистика зберігається між партіями.</p>
-  </div>
-</section>
-
+<main class="board">
+<section class="realm" data-realm="volcano" data-title="🌋 ВУЛКАН · 165–236"><img src="./volcano.jpg" alt="Вулкан"></section>
+<section class="realm" data-realm="sea" data-title="🌊 БІЛЬШЕ · 110–164"><img src="./sea.jpg" alt="Більше"></section>
+<section class="realm" data-realm="jungle" data-title="🌿 ДЖУНГЛІ · 1–54"><img src="./jungle.jpg" alt="Джунглі"></section>
+<section class="realm" data-realm="safari" data-title="🦁 САФАРІ · 55–109"><img src="./safari.jpg" alt="Сафарі"></section>
 </main>
 
-<script>
-(async()=>{
-"use strict";
+<section class="panel">
+<h2>🎲 ГРАЄМО РАЗОМ</h2>
+<div class="dice" id="dice">🎲 🎲</div>
+<div id="turnText">Підключення...</div>
+<button id="rollButton" disabled>🎲 КИНУТИ КУБИКИ</button>
+<div class="status" id="status">Завантаження гри...</div>
+<div class="гравці">
+<div class="player"><strong>💙 ВОВ</strong><div class="position" id="vovPosition">0</div><div class="small">клітинка</div><div class="effects" id="vovEffects"></div></div>
+<div class="player"><strong>❤️ АРІ</strong><div class="position" id="ariPosition">0</div><div class="small">клітинка</div><div class="effects" id="ariEffects"></div></div>
+</div>
+<p class="small">236 клітинок. Перемагає той, хто доходить до клітинки 236 або перетинає її.</p>
+<button id="newGameButton" class="secondary" disabled>🔄 ПОЧАТИ НОВУ ГРУ</button>
+</section>
 
+<section class="cardbox" id="cardBox">
+<div class="cardtitle" id="cardTitle"></div>
+<div class="cardtext" id="cardText"></div>
+</section>
+<div class="modal" id="modal"><div class="modalinner"><h3 id="modalTitle">Обері дія</h3><div id="modalBody"></div></div></div>
+<div class="fx" id="fx"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<скрипт>
+(()=>{
+«використовувати суворий»;
+
+const VOV_ID='5b04b7a6-0c46-4189-9cee-3f56f58663ad';
+const ARI_ID='33769a72-7aed-4eaf-991a-f8e6abc73f56';
+const SPACE_ID=вікно.COUPLE_SPACE_ID;
 const $=id=>document.getElementById(id);
+const names={Vov:'ВОВ 💙',Ari:'АРІ ❤️'};
+const other=p=>p==='Vov'?'Ari':'Vov';
 
-/* ПЕРЕВІРКА НАЛАШТУВАНЬ */
+константа спеціальна={
+джунглі:[4,8,12,16,18,20,24,28,30,32,36,38,40,44,46,48,52,54],
+сафарі:[58,62,64,66,70,72,74,78,80,82,86,88,90,94,96,98,102,104,106,109],
+море:[113,117,119,121,125,127,129,133,135,137,141,143,145,149,151,153,157,159,161,164],
+вулкан:[168,170,172,176,178,180,184,186,188,192,194,196,200,202,204,208,210,212,216,218,220,224,226,228,232,234,236]
+};
 
-if(
-  !window.supabase ||
-  !window.SUPABASE_URL ||
-  !window.SUPABASE_PUBLISHABLE_KEY
-){
-  $("loginMessage").textContent=
-    "Не знайдено налаштування Supabase. Перевірте config.js.";
-  return;
+константні визначення = {
+джунглі:[
+['Стежка навпростець',5,'Ти знайшов приховану стежку. Зроби ще один додатковий хід.','extra'],
+['Вірний провідник',4,'Міський житель знає шлях. Пересунь будь-якого іншого гравця на свою клітинку.','moveToMe'],
+['Стрибок мавпи',4,'Шопися за ліану! Перемістіть фішку на 1 сектор вище (вертикально по полю).','up'],
+['Тарзан',4,'Ти володар Джунглів! Поки ти перебуваєш у Джунглях, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Попутний вітер',4,'Бриз підштовхує в спину. Кінь 1 кубик і пройдіть вперед на стільки ж кроків.','oneForward'],
+['Густі хащі',2,'Ліани переплелися надто щільно. Пропусти наступний хід.','skip'],
+['Сипучі піски',2,'Земля під ногами попливла. Відійди на 3 кроки тому.','back3'],
+['Хижа ліана',2,'Рослина вхопила тебе за ногу. Кінь 1 кубик і відійди назад на стільки ж кроків.','oneBack'],
+['Загублений у хащах',1,'Кинь кубиків: якщо не випав дубль — повернись на початок рівня Джунглів.','doubleOrStart'],
+['Дуель котів',2,'Обері суперника. Обидва кидайте по 1 кубику. Хто програв — іде на 5 кроків назад.','duel'],
+['Маскування',2,'Тебе не видно. Карта захистити від одного нападу суперника, потім скінити її.','shield'],
+['Голодний крокодил',2,'Кинь кубик: 1–3 — відійди на 5 кроків назад; 4–6 — пройди на 2 кроки вперед.','croc'],
+['Землетрус',2,'Усі гравці, що знаходяться в Джунглях, виходять на 2 кроки тому.','earthquake']
+],
+сафарі:[
+['Швидкий гепард',4,'Ти біжиш швидше за вітер! Зроби ще один додатковий хід.','extra'],
+['Слоняча підмога',3,'Обери друга і постави його фішку на свою клітинку.','moveToMe'],
+['Високий крок',3,'Ти перестрибнув яр. Перемістіть фішку на 1 сектор вище.','up'],
+['Сімба',3,'Ти володар Саванни! Поки ти перебуваєш на Сафарі, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Обід під сонцем',3,'Спека виснажила тебе. Пропусти наступний хід.','skip'],
+['Крок у терни',3,'Колючки сповільнюють. Відійди на 3 кроки тому.','back3'],
+['Назад у хащі',2,'Повернись на самий старт гри (сектор №1).','start'],
+['Спека Сафарі',2,'Кинь кубиків: якщо не випав дубль — повернись на початок рівня Сафарі.','doubleOrStart'],
+['Пограбування',2,'Кинь 1 кубик: ти йдеш вперед, а суперник назад на це число.','rob'],
+['Обмін тінями',1,'Поміняйся фішками з будь-яким гравцем на полі.','swap'],
+['Піщана пастка',4,'Стій на місці, поки не викинеш «6» або поки тебе не обжене інший гравець.','sandTrap'],
+['Прокляття останнього',3,'Останній гравець йде на +10 кроків, перший — на -10.','lastCurse'],
+['Міраж',3,'Кинь кубик: парне — +6 кроків вперед, непарне — -3 кроки назад.','mirage']
+],
+море:[
+['Морський коник',3,'Хвиля несе тобі! Зроби ще один додатковий хід.','extra'],
+['Посейдон',2,'Ти володар Моря! Поки ти перебуваєш на Морі, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Сильна течія',4,'Вода тягне назад. Відійди на 5 кроків тому.','back5'],
+['Морська хвороба',4,'Тобі зле від хвиль. Пропусти наступний хід.','skip'],
+['Бермудський трикутник',3,'Кинь кубик: парне — +10 кроків, непарне — -10.','bermuda'],
+['Глибинний монстр',3,'Кинь кубики: якщо не дубль — повернись на початок рівня Моря.','doubleOrStart'],
+['Змитий у Джунглі',2,'Повернись на самий старт гри (сектор №1).','start'],
+['Відплив у Сафарі',2,'Повернись на початок рівня Сафарі.','safariStart'],
+['Цунамі',4,'Усі гравці на рівні Моря миттєво виходять на 5 кроків назад.','tsunami'],
+['Пастка штилю',4,'Не можеш ходити, поки не викинеш на кубиках «5» або «6».','calmTrap'],
+['Чорна мітка',3,'Забери у будь-якого гравця його карту захисту або бонус (якщо є).','steal'],
+['Водоворот',2,'Перемішай фішки всіх гравців, що зараз на Морі, між їхніми клітинами.','whirlpool']
+],
+вулкан:[
+['Останній ривок',2,'Фініш уже видно! Зроби ще один додатковий хід.','extra'],
+['Дихання лави',4,'Важко дихати від попелу. Пропусти наступний хід.','skip'],
+['Крок у вогонь',4,'Земля палає. Відійди на 5 кроків тому.','back5'],
+['Гнів Вулкана',4,'Кинь кубиків: якщо не дубль — повернись на початок рівня Вулкан.','doubleOrStart'],
+['Попіл до Джунглів',1,'Повернись на самий старт гри (сектор №1).','start'],
+['Викид у Сафарі',2,'Тебе відкинуло далеко. Повернись на початок рівня Сафарі.','safariStart'],
+['Обвал у Море',3,'Ти впав зі скелі у воду. Повернись на початок рівня Море.','seaStart'],
+['Прокляття лідера',6,'Лідер гри йде на 15 кроків назад, останній — на 15 вперед.','leaderCurse'],
+['Обмін місцями',5,'Поміняйся фішкою з будь-яким гравцем на полі.','swap'],
+['Виверження попелу',3,'Залиш карту перед собою: наступні 3 ходи віднімай 2 від результату кубиків.','ash'],
+['Ріка магми',2,'Усі гравці на парних секторах Вулкана повертаються на початок Моря.','lavaRiver']
+]
+};
+
+const levelOf=p=>p<=54?'jungle':p<=109?'safari':p<=164?'sea':'volcano';
+const startOf={джунглі:1,сафарі:55,море:110,вулкан:165};
+
+функція перетасування(a){
+для(нехай i=a.length-1;i>0;i--){
+нехай j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+повернути a;
 }
 
-const client=window.supabase.createClient(
+функція makeDecks(){
+випускати={};
+для(const[r,список] з Object.entries(defs)){
+out[r]=shuffle(list.flatMap(([назва,кількість,опис,ефект],i)=>Array.from({довжина:кількість},(_,n)=>({id:r+'-'+i+'-'+n,назва,опис,ефект,realm:r}))));
+}
+повернутися;
+}
+
+функція початкова(){
+повернення{
+гравці:{Vov:0,Ari:0},
+поворот: «Вов»,
+кубики:[0,0],
+закінчено: хибно,
+переможець: нуль,
+повідомлення:'Гра починає! Першим йти Вов.',
+колоди:зробитиКолоди(),
+ефекти:{
+Vov:{leader:null,shield:0,bonus:0,skip:0,sandTrap:false,calmTrap:false,ash:0},
+Ari:{leader:null,shield:0,bonus:0,skip:0,sandTrap:false,calmTrap:false,ash:0}
+},
+додатковіРулони:0,
+бонусЧерга:0,
+leaderQueue:{Vov:0,Ari:0},
+очікує:null,
+останняКартка:нуль
+};
+}
+
+норма(и) функції{
+нехай x=початковий();
+якщо(!s||тип_об'єкта!=='об'єкт')повернути x;
+повернення{
+...х,...с,
+гравці:{Vov:Кількість(s.гравців?.Vov)||0,Арі:Кількість(s.гравців?.Арі)||0},
+ефекти:{
+Vov:{...x.effects.Vov,...s.effects?.Vov},
+Арі:{...x.ефекти.Арі,...s.ефекти?.Арі}
+},
+палуби:s.decks||x.decks,
+leaderQueue:{...x.leaderQueue,...s.leaderQueue},
+бонусЧерга:Число(s.бонуснаЧерга)||0,
+dice:Array.isArray(s.dice)?s.dice:[0,0]
+};
+}
+
+функція line(n,x1,y1,x2,y2){
+повернути Array.from({довжина:n},(_,i)=>{
+нехай t=n===1?0:i/(n-1);
+повернути[x1+(x2-x1)*t,y1+(y2-y1)*t];
+});
+}
+функція build(parts){повернути parts.flatMap(p=>line(...p));}
+
+константні маршрути={
+джунглі:будувати([[11,5,89,96,89],[1,96,89,96,76],[10,93,73,7,73],[1,7,73,7,64],[11,7,52,94,52],[1,94,52,94,40],[10,91,30,10,30],[1,10,30,6,19],[8,13,10,74,10]]),
+сафарі:збірка([[7,10,89,90,89],[1,90,89,95,78],[9,90,78,10,78],[1,10,78,5,65],[9,10,65,90,65],[1,90,65,95,52],[9,90,52,10,52],[1,10,52,5,39],[10,10,39,90,39],[7,95,30,95,10]]),
+море:будувати([[7,65,90,14,90],[10,14,78,93,78],[1,93,78,93,65],[9,88,54,20,54],[1,14,54,14,43],[8,22,30,87,30],[1,87,30,93,19],[11,93,10,5,10],[7,5,10,5,90]]),
+вулкан:побудова([[6,93,72,93,12],[9,83,12,13,12],[4,5,18,5,51],[3,14,53,23,28],[3,33,28,33,53],[3,42,53,42,28],[3,52,28,52,53],[3,62,53, 62,28],[3,72,28,72,53],[3,82,53,82,28],[3,92,28,92,53],[10,92,65,5,65],[2,5,78,14,82],[7,23,82,83,82],[2,83,72,83,91],[8,73,91,5,91]])
+};
+
+нехай клієнт, користувач, моє ім'я, стан, lastUpdated='', зайнятий=false;
+
+функція realmInfo(поз){
+якщо(pos<=54)return{назва:'джунглі',локальні:Math.max(1,pos)};
+якщо(pos<=109)return{назва:'сафарі',локальні:pos-54};
+якщо(pos<=164)return{назва:'море',локальні:pos-109};
+повернути{назва:'вулкан',локальний:Math.min(72,pos-164)};
+}
+
+функція put(p,pos){
+якщо(поз<=0)повернення;
+нехай інформація=realmInfo(позиція);
+нехай r=document.querySelector('[data-realm="'+info.name+'"]');
+нехай pt=маршрути[info.назва][Math.max(0,Math.min(маршрути[info.назва].довжина-1,info.локальне-1))];
+якщо(!r||!pt)повернення;
+нехай t=document.createElement('div');
+t.className='токен '+(p==='Vov'?'vov':'ari');
+t.textContent=p==='Vov'?'В':'А';
+t.style.left=(pt[0]+(p==='Вага'?-2:2))+'%';
+t.style.top=(pt[1]+(p==='Vov'?-2:2))+'%';
+r.appendChild(t);
+}
+
+функція effectsText(p){
+нехай e=стан.ефекти[p],a=[];
+if(e.leader)a.push(({jungle:'🌿 Тарзан',safari:'🦁ба Сім',sea:'🌊 Посейдон'})[e.leader]+' — два ходи підряд');
+if(e.shield)a.push('🛡️ Маскування');
+if(e.bonus)a.push('✨ Бонус');
+if(e.sandTrap)a.push('🏜️ Піщана пастка');
+if(e.calmTrap)a.push('🌊 Пастка штилю');
+if(e.ash)a.push('🌋 Попіл: ще '+e.ash+' ход(и), −2');
+if(e.skip)a.push('⏭️ Пропуск: '+e.skip);
+повернути a.join('<br>');
+}
+
+функція показ(){
+якщо(!стан)повернення;
+$('vovPosition').textContent=state.players.Vov;
+$('ariPosition').textContent=state.players.Ari;
+$('vovEffects').innerHTML=effectsText('Vov');
+$('ariEffects').innerHTML=effectsText('Ari');
+$('dice').textContent=state.dice[0]?'🎲 '+state.dice[0]+' 🎲 '+state.dice[1]:'🎲 🎲';
+$('turnText').textContent=state.finished?'🏆 Переможець: '+state.winner:'Зараз йти: '+names[state.turn];
+$('status').textContent=state.message||'Гра триває.';
+$('rollButton').disabled=!користувач||зайнятий||стан.завершено||стан.повернути!==моєІм'я||!!стан.очікується;
+$('newGameButton').disabled=!користувач||зайнятий;
+document.querySelectorAll('.token').forEach(t=>t.remove());
+поставити('Vov', стан.гравці.Vov);
+поставити('Арі', стан.гравці.Арі);
+якщо(state.pending)renderPending();інакше closeModal();
+}
+
+асинхронна функція save(){
+нехай зараз=нова дата().toISOString();
+let{error}=await client.from('adventure_game_rooms').upsert({
+space_id:SPACE_ID,game_state:state,updated_by:user.id,updated_at:now
+},{onConflict:'ідентифікатор_простори'});
+якщо(помилка)викинути помилку;
+останнєОновлення=зараз;
+показати();
+}
+
+асинхронна функція завантаження(){
+let{data,error}=await client.from('adventure_game_rooms').select('game_state,updated_at').eq('space_id',SPACE_ID).maybeSingle();
+якщо(помилка)викинути помилку;
+якщо(!дані){стан=початковий();очікувати збереження();}
+інакше{стан=норма(data.game_state);lastUpdated=data.updated_at;показати();}
+}
+
+асинхронна функція синхронізація(){
+якщо(зайнятий)повернення;
+спробуйте
+let{data,error}=await client.from('adventure_game_rooms').select('game_state,updated_at').eq('space_id',SPACE_ID).maybeSingle();
+якщо(!помилка&&дані&&дані.оновлено_при!==останнєОновлення){
+стан=норма(дані.стан_гра);
+lastUpdated=data.updated_at;
+показати();
+}
+}catch(e){console.error(e);}
+}
+
+функція fx(realm, емодзі){
+нехай el=$('fx');
+el.textContent=emoji||({джунглі:'🍃🐒',сафарі:'🌪️🐾',море:'🌊🫧',вулкан:'🌋🔥'})[царство];
+el.className='шоу fx';
+нехай box=document.querySelector('[data-realm="'+realm+'"]');
+якщо(поле){
+box.classList.remove('джунглефкс','сафарифкс','морськийфкс','вулканофкс');
+void box.offsetWidth;
+box.classList.add(({джунглі:'джунглефкс',сафарі:'сафарифкс',море:'морськийзахід',вулкан:'вулканофкс'})[реалм]);
+}
+setTimeout(()=>el.className='fx',1200);
+}
+
+функція setPos(p,n){
+стан.гравці[p]=Math.max(0,Math.min(236,n));
+якщо(стан.гравці[p]>=236){
+стан.завершено=true;
+стан.переможець=імена[p];
+state.message='🏆 '+names[p]+' дістається фінішу! Перемога!';
+}
+}
+
+функція cardAt(pos){
+нехай область=рівеньOf(позиція);
+повернути спеціальний[реалм].includes(позиція);
+}
+
+функція drawCard(p){
+нехай r=рівень(стан.гравці[p]), колода=стан.колоди[r];
+якщо(!палуба||!палуба.довжина)повернути;
+нехай карта=колода.shift();
+deck.push(карта);
+стан.останняКартка=картка;
+state.pending={карта,гравець:p,етап:'вирішити'};
+fx(r);
+$('cardBox').classList.add('показати');
+$('cardTitle').textContent=card.name+' · '+({jungle:'🌿 Джунглі',safari:'🦁 Сафарі',sea:'🌊 Море',volcano:'🌋 Вулкан'})[r];
+$('cardText').textContent=картка.опис;
+state.message='Витягнута карта: '+card.name+'. Спочатку виконуємо її ефект.';
+resolveCard(p,карта);
+}
+
+функція запитати(заголовок,кнопки){
+$('modalTitle').textContent=заголовок;
+нехай b=$('ТілоМодалу');
+b.innerHTML='';
+для(константний елемент кнопок){
+нехай x=document.createElement('кнопка');
+x.textContent=item.label;
+x.onclick=()=>{closeModal();item.run();};
+b.appendChild(x);
+}
+$('модальний').classList.add('показати');
+}
+
+функція closeModal(){$('modal').classList.remove('show');}
+
+функція finishEffect(p,msg,extra=0){
+стан.повідомлення=повідомлення;
+стан.очікується=null;
+стан.extraRolls=(стан.extraRolls||0)+додатково;
+continueAfterCard(p);
+if(!busy)save().catch(e=>console.error('Збереження ефекту:',e));
+}
+
+функція chooseOpponent(p,title,fn){
+нехай q=інше(p);
+запитати(заголовок,[{мітка:імена[q],запустити:()=>fn(q)}]);
+}
+
+функція resolveCard(p,c){
+нехай e=state.effects[p],op=other(p),r=c.realm;
+const done=(msg,бонус=0)=>finishEffect(p,msg,бонус);
+перемикач(c.ефект){
+case'extra':done(c.name+': отримуєш додатковий хід.',1);break;
+керівник справи:
+e.leader=r;
+done(c.name+': карта діє, поки ти на цьому рівні. Два ходи підряд.',0);
+перерва;
+case'moveToMe':
+selectOpponent(p,'Кого переміщується на твою клітинку?',q=>{setPos(q,state.players[p]);done(names[q]+' переміщується на твою клітинку.');});
+перерва;
+case'up':{
+нехай pos=state.players[p],info=realmInfo(pos),route=routes[info.name],idx=info.local-1,pt=route[idx],best=-1,score=Infinity;
+для(нехай i=0;i<довжина маршруту;i++){
+нехай q=маршрут[i];
+якщо(q[1]<pt[1]-1){
+нехай v=Math.abs(q[0]-pt[0])*2+(pt[1]-q[1]);
+якщо(v<оцінка){оцінка=v;найкраща=i;}
+}
+}
+нехай база={джунглі:0,сафарі:54,море:109,вулкан:164}[info.name];
+встановитиПоз(p,найкращий>=0?база+найкращий+1:позиція+1);
+done('Стрибок! Фішка переміщується вертикально на сектор вище.');
+перерва;
+}
+case'oneForward':{
+нехай d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
+done('Кубик: '+d+'. Рух перед на '+d+'.');
+перерва;
+}
+case'oneBack':{
+нехай d=die();state.dice=[d,0];setPos(p,state.players[p]-d);
+done('Кубик: '+d+'. Рух назад на '+d+'.');
+перерва;
+}
+case'skip':e.skip++;done('Наступний хід буде пропущено.');break;
+case'back3':setPos(p,state.players[p]-3);done('Назад на 3 клітинки.');break;
+case'back5':setPos(p,state.players[p]-5);done('Назад на 5 клітинок.');break;
+case'start':setPos(p,1);done('Повернення на старт гри — клітинка 1.');break;
+case'safariStart':setPos(p,55);done('Повернення на початок Сафарі — клітинка 55.');break;
+case'seaStart':setPos(p,110);done('Повернення на початок Моря — клітинка 110.');break;
+case'doubleOrStart':{
+нехай a=die(),b=die(); стан.dice=[a,b];
+якщо(a!==b)встановитиПоложення(p,початок[r]);
+done(a===b?'Випав дубль! Ти залишаєшся на місці.':'Не випав дубль. Повернення на початок рівня.');
+перерва;
+}
+випадок «дуель»:
+chooseOpponent(p,'Обері суперника для дуелі',q=>{
+нехай a=die(),b=die(); стан.dice=[a,b];
+якщо(a>b){якщо(стан.ефекти[q].щит)стан.ефекти[q].щит=0;інакше setPos(q,стан.гравці[q]-5);}
+інакше якщо (b>a) {якщо (стан.ефекти[p].щит)стан.ефекти[p].щит=0; інакше setPos(p,стан.гравці[p]-5);}
+done('Дуель: '+a+' проти '+b+'. '+(a===b?'Нічия.':a>b?names[p]+' переміг.':names[q]+' переміг.'));
+});
+перерва;
+case'shield':e.shield=1;done('Маскування активне: захист від наступного нападу.');break;
+case'croc':{
+нехай d=die(); стан.dice=[d,0];
+якщо(d<=3)setPos(p, стан.гравці[p]-5);інакше setPos(p, стан.гравці[p]+2);
+done('Крокодил: випало '+d+'. '+(d<=3?'Назад на 5.':'Вперед на 2.'));
+перерва;
+}
+випадок «землетрус»:
+для (нехай q з ['Vov','Ari'])якщо (рівеньOf(state.players[q])==='jungle')setPos(q,state.players[q]-2);
+done('Землетрус! Усі в Джунглях відступили на 2.');
+fx('джунглі','🌿💥');
+перерва;
+case'rob':{
+нехай d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
+якщо(стан.ефекти[оп].щит)стан.ефекти[оп].щит=0;інакше встановитиПоз(оп,стан.гравці[оп]-d);
+done('Пограбування: '+names[p]+' +'+d+', '+names[op]+' −'+d+'.');
+перерва;
+}
+обмін корпусом:
+chooseOpponent(p,'З ким помінятися місцями?',q=>{
+нехай a=стан.гравці[p];
+setPos(p, стан.гравці[q]);
+встановитиПоз(q,a);
+done('Фішки помінялися місцями.');
+});
+перерва;
+case'sandTrap':e.sandTrap=true;done('Піщана пастка активна: чекай на 6 або поки суперник не обжене.');break;
+case'lastCurse':{
+нехай a=стан.гравці.Vov, b=стан.гравці.Ari;
+якщо(a>b){setPos('Vov',a-10);setPos('Ari',b+10);}
+інакше if(b>a){setPos('Ari',b-10);setPos('Vov',a+10);}
+done('Прокляття останнього виконано.');
+перерва;
+}
+випадок «міраж»:{
+нехай d=die(); стан.dice=[d,0];
+якщо(d%2===0)setPos(p, стан.гравці[p]+6);інакше setPos(p, стан.гравці[p]-3);
+done('Міраж: випало '+d+'. '+(d%2===0?'+6 вперед.':'−3 назад.'));
+перерва;
+}
+case'bermuda':{
+нехай d=die(); стан.dice=[d,0];
+setPos(p, стан.гравці[p]+(d%2===0?10:-10));
+done('Бермудський трикутник: '+d+'. '+(d%2===0?'+10 вперед.':'−10 назад.'));
+перерва;
+}
+випадок «цунамі»:
+для (нехай q з ['Vov','Ari'])якщо (рівеньOf(state.players[q])==='море')setPos(q,state.players[q]-5);
+done('Цунамі! Усі гравці на Морі відступили на 5.');
+fx('море','🌊🌊');
+перерва;
+case'calmTrap':e.calmTrap=true;done('Пастка штилю активна: потрібна 5 або 6 на одному з кубиків.');break;
+випадок "крадіжка":
+selectOpponent(p,'У кого забрати карту?',q=>{
+нехай ціль=стан.ефекти[q],опції=[];
+if(target.shield)options.push({label:'🛡️ Маскування',run:()=>{target.shield=0;e.shield=1;done('Маскування викрадено!');}});
+if(target.bonus)options.push({label:'✨ Бонус',run:()=>{target.bonus=0;e.bonus=1;done('Бонус викрадено!');}});
+if(target.leader)options.push({label:'👑 '+({jungle:'Тарзан',safari:'Сімба',sea:'Посейдон'})[target.leader],run:()=>{
+нехай вкрадено=ціль.лідер;
+ціль.лідер=null;
+стан.лідерЧерга[q]=0;
+e.leader=вкрадено;
+state.leaderQueue[p]=levelOf(state.players[p])===вкрадено?2:0;
+done('Карту владики викрадено!');
+}});
+if(!options.length){done('У суперника немає карти захисту або бонусу.');return;}
+ask('Що забрати?',параметри);
+});
+перерва;
+case'джакузі':{
+якщо(levelOf(state.players.Vov)==='море'&&levelOf(state.players.Ari)==='море'){
+нехай a=state.players.Vov;
+setPos('Vov', стан.гравці.Ari);
+setPos('Арі',а);
+done('Водоворот поміняв фішки місцями!');
+}else done('На Морі немає двох фішок для перемішування.');
+fx('море','🌀');
+перерва;
+}
+case'leaderCurse':{
+нехай a=стан.гравці.Vov, b=стан.гравці.Ari;
+якщо (a>b) {setPos ('Vov', a-15); setPos ('Ari', b+15);}
+інакше if(b>a){setPos('Ari',b-15);setPos('Vov',a+15);}
+done('Прокляття лідера виконано.');
+перерва;
+}
+case'ash':e.ash=3;done('Виверження попелу: наступні 3 твої ходи −2 до суми кубиків.');fx('volcano','🌋☁️');break;
+case'lavaRiver':
+для(нехай q з ['Vov','Ari']){
+нехай pos=state.players[q];
+якщо(levelOf(pos)==='вулкан'&&pos%2===0)setPos(q,110);
+}
+done('Ріка магмі: гравці на парних секторах Вулканути повернуті на початок Моря.');
+fx('вулкан','🔥🌊');
+перерва;
+default:done('Карту виконано.');
+}
+}
+
+функція die(){повернути Math.підлога(Math.random()*6)+1;}
+
+функція continueAfterCard(p){
+якщо(стан.завершено)повернути;
+нехай r=рівень(стан.гравці[p]),лідер=стан.ефекти[p].лідер;
+якщо(лідер&&лідер!==r){стан.ефекти[p].лідер=null;стан.лідерЧерега[p]=0;}
+нехай n=state.extraRolls||0;
+стан.extraRolls=0;
+якщо(n>0)стан.бонусЧерга=(стан.бонусЧерга||0)+n;
+якщо(state.bonusQueue>0){
+стан.поворот=p;
+state.message+=' '+names[p]+' має додатковий вихід після ефекту карти.';
+інакше якщо(стан.ефекти[p].лідер===r){
+стан.поворот=p;
+якщо(!стан.лідерЧерга[p])стан.лідерЧерга[p]=2;
+state.message+=' '+names[p]+' продовжувати ходити двічі за картою.';
+}інше кінецьПовороту(p);
+показати();
+}
+
+функція endTurn(p){
+нехай q=інше(p);
+стан.поворот=q;
+стан.bonusQueue=0;
+стан.лідерЧерга[p]=0;
+нехай qr=рівень(стан.гравці[q]);
+якщо(стан.ефекти[q].лідер&&стан.ефекти[q].лідер!==qr){
+стан.ефекти[q].лідер=null;
+стан.лідерЧерга[q]=0;
+}
+якщо(стан.ефекти[q].skip>0){
+стан.ефекти[q].skip--;
+стан.поворот=p;
+state.message=names[q]+' пропускає хід через ефект карти.';
+нехай pr=рівень(стан.гравці[p]);
+якщо(стан.ефекти[p].лідер===pr)стан.лідерЧерга[p]=2;
+}інакше якщо(стан.ефекти[q].лідер===qr){
+стан.лідерЧерга[q]=2;
+}
+}
+
+функція renderPending(){
+якщо(!стан?.очікується||моєІм'я!==стан.очікується.гравець||$('modal').classList.contains('показати'))повернути;
+нехай c=стан.очікуваної.карти, p=стан.очікуваної.гравця;
+якщо(c&&['moveToMe','дуель','обмін','вкрасти'].includes(c.effect))resolveCard(p,c);
+}
+
+асинхронна функція roll(){
+якщо(зайнятий||!стан||стан.завершений||стан.повернення!==моєІм'я||стан.очікується)повернення;
+зайнятий=правда;
+показати();
+спробуйте
+нехай p=моєІм'я,e=стан.ефекти[p],d1=вмерти(),d2=вмерти(),сума=d1+d2;
+стан.dice=[d1,d2];
+
+якщо(e.sandTrap){
+if(d1===6||d2===6)e.sandTrap=false;
+інакше якщо(стан.гравці[інші(p)]>стан.гравці[p])e.sandTrap=false;
+інше{
+state.message='Піщана пастка! Не випала 6 — залишаєшся на місці.';
+endTurn(p); очікувати збереження(); повернути;
+}
+}
+
+якщо(e.calmTrap){
+якщо(d1===5||d1===6||d2===5||d2===6)e.calmTrap=false;
+інше{
+state.message='Штиль! Потрібно викинути 5 або 6. Ти залишаєшся на місці.';
+endTurn(p); очікувати збереження(); повернути;
+}
+}
+
+нехай штраф=e.ash>0?2:0;
+якщо(e.ash>0)e.ash--;
+нехай рух=Math.max(0, сума-штрафів);
+нехай старий=стан.гравці[p];
+setPos(p, старий+рух);
+якщо(стан.завершено){очікуйте збереження();повернення;}
+
+нехай realm=рівень(стан.гравці[p]);
+якщо(e.leader&&e.leader!==realm)e.leader=null;
+
+нехай isSpecial=cardAt(state.players[p]);
+якщо(isSpecial){drawCard(p); очікувати збереження(); повернути;}
+
+нехай бонус=(стан.bonusQueue||0)>0;
+якщо(бонус){
+стан.бонусЧерга--;
+стан.поворот=p;
+state.message='Додатковий хід! '+names[p]+' кидає ще раз.';
+інакше якщо(e.leader===realm&&state.leaderQueue[p]>0){
+стан.лідерЧерга[p]--;
+якщо(state.leaderQueue[p]>0){
+стан.поворот=p;
+state.message='Ефект '+({jungle:'Тарзана',safari:'Сімбі',sea:'Посейдона'})[realm]+': ще один хід підряд.';
+}інше{
+кінецьПовороту(p);
+state.message='Два ходи за картою виконано. Тепер йти '+names[state.turn]+'.';
+}
+інакше якщо(d1===d2){
+стан.поворот=p;
+state.message='Випав дубль! Ще один хід.';
+}інше{
+кінецьПовороту(p);
+state.message=names[p]+' пройшов(ла) '+movement+' клітинок. Наступний хід: '+names[state.turn]+'.';
+}
+чекати збереження();
+}зловити(помилка){
+$('status').textContent='Помилка збереження: '+err.message;
+console.error(err);
+}нарешті{
+зайнятий=хибний;
+показати();
+}
+}
+
+$('rollButton').addEventListener('клік',roll);
+
+$('newGameButton').addEventListener('клік',асинхронізація()=>{
+якщо(!користувач||зайнятий)повернення;
+if(!confirm('Почати нову спільну гру? Позиції та карти обох гравців буде скінуто.'))return;
+зайнятий=правда;
+стан=початковий();
+спробуйте{очікуйте збереження();}
+catch(e){$('status').textContent='Помилка: '+e.message;}
+нарешті{зайнятий=false;показати();}
+});
+
+document.querySelectorAll('.realm img').forEach(img=>img.addEventListener('клік',()=>{
+нехай o=document.createElement('div');
+o.style.cssText='позиція:фіксована;вставка:0;фон:#090812;z-index:99999;дисплеї:flex;вирівнювання елементів:по центру;об'єм вмісту:по центру;відступ:8px';
+нехай z=document.createElement('img');
+z.src=зображення.src;
+z.style.cssText='максимальна ширина:100%;максимальна висота:100%;розмір об'єкта:містить';
+o.appendChild(z);
+o.onclick=()=>o.remove();
+document.body.appendChild(o);
+}));
+
+(асинхронізація()=>{
+спробуйте
+if(!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY||!SPACE_ID)throw Error('Не знайдено налаштування Supabase у config.js');
+клієнт=вікно.supabase.createClient(вікно.URL_SUPABASE,вікно.ПУБЛІКАЦІЙНИЙ_КЛЮЧ_SUPABASE);
+let{data:{user:u},error}=очікуємо client.auth.getUser();
+if(error||!u)throw Error('Спочатку увійди на головну сторінку сайту.');
+користувач=u;
+if(u.id===VOV_ID)myName='Vov';
+інакше if(u.id===ARI_ID)myName='Ari';
+else throw Error('Цей обліковий запис не має доступу до гри.');
+очікувати завантаження();
+показати();
+встановитиІнтервал(синхронізація,2500);
+}зловити(e){
+$('status').textContent='Помилка: '+e.message;
+$('turnText').textContent='Перевір підключення.';
+console.error(e);
+}
+})();
+})();
+</скрипт>
+</body>
+</html>
+світлодіодний=
+  !користувач||стан.завершено||стан.повернути!==моєІм'я;
+
+ newGameButton.disabled=!користувач;
+
+ drawTokens();
+}
+
+асинхронна функція loadState(){
+
+ const {data,error}=очікування клієнта
+  .from("кімнати_пригодницьких_ігор")
+  .select("стан_ігри,оновлено_в")
+  .eq("ідентифікатор_простора",Ідентифікатор_простора)
+  .maybeSingle();
+
+ якщо(помилка)викинути помилку;
+
+ якщо(!дані){
+
+  стан=початковийСтат();
+  очікувати saveState();
+  повернення;
+
+ }
+
+ стан=нормалізуватиСтатус(дані.стан_ігри);
+ lastUpdated=data.updated_at;
+
+ показати();
+}
+
+асинхронна функція saveState(){
+
+ const now=нова Дата().toISOString();
+
+ const {error}=очікування клієнта
+  .from("кімнати_пригодницьких_ігор")
+  .upsert({
+   ідентифікатор_простори:ІДЕНТИФІКАТОР_ПРОСТОРИ,
+   стан_ігри:стан,
+   оновлено:ідентифікатор_користувача,
+   оновлено_зараз
+  },{onConflict:"ідентифікатор_простори"});
+
+ якщо(помилка)викинути помилку;
+
+ останнєОновлення=зараз;
+ показати();
+}
+
+асинхронна функція syncState(){
+
+ спробуйте
+
+  const {data,error}=очікування клієнта
+   .from("кімнати_пригодницьких_ігор")
+   .select("стан_ігри,оновлено_в")
+   .eq("ідентифікатор_простора",Ідентифікатор_простора)
+   .maybeSingle();
+
+  якщо(помилка||!дані)повернення;
+
+  якщо(data.updated_at!==lastUpdated){
+
+   стан=нормалізуватиСтатус(дані.стан_ігри);
+   lastUpdated=data.updated_at;
+
+   показати();
+  }
+
+ }зловити(e){
+
+  console.error("Синхронізація:",e);
+
+ }
+
+}
+
+/* Кидання кубиків */
+
+rollButton.addEventListener("клік",асинхронізація()=>{
+
+ якщо(!стан||стан.завершено||стан.повернути!==моєІм'я)повернути;
+
+ rollButton.disabled=true;
+ newGameButton.disabled=true;
+
+ statusEl.textContent="Кидаємо кубики...";
+
+ const d1=Math.floor(Math.random()*6)+1;
+ const d2=Math.floor(Math.random()*6)+1;
+ константа загальної суми=d1+d2;
+
+ стан.dice=[d1,d2];
+ стан.гравці[моєІм'я]+=загальна кількість;
+
+ якщо(держава.гравці[моєІм'я]>236){
+
+  стан.завершено=true;
+  state.winner=myName==="Vov"?"ВОВ 💙":"АРІ ❤️";
+  state.message="Перемога! Подорож завершена!";
+
+ інакше якщо(d1===d2){
+
+  state.message="Випав дубль! Ти отримуєш ще один хід.";
+
+ }інше{
+
+  state.turn=myName==="Vov"?"Ari":"Vov";
+
+  стан.повідомлення=
+   "Випало "+d1+" та "+d2+"
+   ". Разом "+всього+
+   ". Наступний хід — "+
+   (state.turn==="Вов"?"Вов":"Арі")+".";
+
+ }
+
+ спробуйте
+
+  очікувати saveState();
+
+ }зловити(e){
+
+  statusEl.textContent=
+   "Помилка збереження: "+e.message;
+
+  rollButton.disabled=false;
+  newGameButton.disabled=false;
+
+ }
+
+});
+
+/* Нова гра */
+
+newGameButton.addEventListener("клік",асинхронізація()=>{
+
+ якщо(!користувач)повернення;
+
+ якщо(!підтвердити(
+  "Почати нову спільну гру? Позиції обох гравців буде скинуто."
+ повернення;
+
+ rollButton.disabled=true;
+ newGameButton.disabled=true;
+
+ statusEl.textContent="Починаємо нову гру...";
+
+ стан=початковийСтат();
+
+ спробуйте
+
+  очікувати saveState();
+
+  statusEl.textContent=
+   "Нова гра розпочалася! Першим ходить Вов.";
+
+ }зловити(e){
+
+  statusEl.textContent="Помилка: "+e.message;
+
+  очікувати синхронізаціїState();
+
+ }
+
+});
+
+/* Підключення Supabase */
+
+спробуйте
+
+ якщо(
+  !window.URL_СУПАБАЗИ||
+  !window.SUPABASE_PUBLISHABLE_KEY||
+  !ІДЕНТИФІКАТОР_ПРОСТОРУ
+ ){
+
+  викинути нову помилку(
+   "Не знайдено налаштування Supabase у config.js"
+  );
+
+ }
+
+ клієнт=вікно.supabase.createClient(
   window.SUPABASE_URL,
-  window.SUPABASE_PUBLISHABLE_KEY
-);
+  вікно.SUPABASE_PUBLISHABLE_KEY
+ );
 
-/* НАЛАШТУВАННЯ */
+ константа {
+  дані:{користувач:поточнийКористувач},
+  помилка: помилкаавтифікації
+ }=очікуємо клієнта.auth.getUser();
 
-const VOV_ID="5b04b7a6-0c46-4189-9cee-3f56f58663ad";
-const ARI_ID="33769a72-7aed-4eaf-991a-f8e6abc73f56";
+ якщо(authError||!currentUser){
 
-const ROOM="VOVARI-LOVE-2025";
-const VERSION=2;
-
-const symbols=[
-  "🏡","🐕","🐈","💍",
-  "💐","🫦","🎁","💦"
-];
-
-let player="";
-let state=null;
-let busy=false;
-let loading=false;
-let mismatchTimer=null;
-let recoveryMode=false;
-let channel=null;
-
-/* ЗАГАЛЬНА СТАТИСТИКА */
-
-function emptyTotals(){
-  return{
-    Вов:{wins:0,draws:0},
-    Арі:{wins:0,draws:0}
-  };
-}
-
-function safeNumber(value){
-  const number=Number(value);
-  return Number.isFinite(number)
-    ?Math.max(0,Math.floor(number))
-    :0;
-}
-
-function normalizeTotals(totals){
-  return{
-    Вов:{
-      wins:safeNumber(totals?.Вов?.wins),
-      draws:safeNumber(totals?.Вов?.draws)
-    },
-    Арі:{
-      wins:safeNumber(totals?.Арі?.wins),
-      draws:safeNumber(totals?.Арі?.draws)
-    }
-  };
-}
-
-/* СТВОРЕННЯ НОВОЇ ГРИ */
-
-function newGame(totals=emptyTotals()){
-  const cards=[...symbols,...symbols];
-
-  for(let i=cards.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [cards[i],cards[j]]=[cards[j],cards[i]];
-  }
-
-  return{
-    version:VERSION,
-    gameId:window.crypto?.randomUUID
-      ?window.crypto.randomUUID()
-      :Date.now()+"-"+Math.random().toString(36).slice(2),
-    cards:cards,
-    opened:[],
-    matched:[],
-    turn:"Вов",
-    scores:{
-      Вов:0,
-      Арі:0
-    },
-    totals:normalizeTotals(totals),
-    resultRecorded:false,
-    result:"",
-    message:"Знайдіть усі пари!"
-  };
-}
-
-/* ПЕРЕВІРКА ОТРИМАНОГО СТАНУ */
-
-function normalizeState(data){
-  const validCards=
-    Array.isArray(data?.cards)&&
-    data.cards.length===16&&
-    data.cards.every(card=>symbols.includes(card))&&
-    symbols.every(symbol=>
-      data.cards.filter(card=>card===symbol).length===2
-    );
-
-  const valid=
-    data &&
-    data.version===VERSION &&
-    validCards &&
-    Array.isArray(data.opened) &&
-    Array.isArray(data.matched) &&
-    data.scores &&
-    typeof data.scores==="object";
-
-  if(!valid){
-    return newGame(data?.totals);
-  }
-
-  const validIndexes=arr=>[
-    ...new Set(
-      arr.filter(index=>
-        Number.isInteger(index)&&
-        index>=0&&
-        index<16
-      )
-    )
-  ];
-
-  const matched=validIndexes(data.matched);
-  const opened=validIndexes(data.opened)
-    .filter(index=>!matched.includes(index))
-    .slice(0,2);
-
-  return{
-    ...data,
-    totals:normalizeTotals(data.totals),
-    opened:opened,
-    matched:matched,
-    scores:{
-      Вов:safeNumber(data.scores.Вов),
-      Арі:safeNumber(data.scores.Арі)
-    },
-    turn:data.turn==="Арі"?"Арі":"Вов",
-    resultRecorded:!!data.resultRecorded,
-    result:typeof data.result==="string"?data.result:"",
-    message:typeof data.message==="string"
-      ?data.message
-      :"Знайдіть усі пари!"
-  };
-}
-
-/* ЗАГАЛЬНА ТАБЛИЦЯ */
-
-function renderStats(){
-  const totals=normalizeTotals(state.totals);
-
-  $("vovWins").textContent=totals.Вов.wins;
-  $("vovDraws").textContent=totals.Вов.draws;
-  $("ariWins").textContent=totals.Арі.wins;
-  $("ariDraws").textContent=totals.Арі.draws;
-}
-
-/* ОНОВЛЕННЯ ЕКРАНА */
-
-function render(){
-  if(!state)return;
-
-  $("turn").textContent=state.result
-    ?"Партію завершено"
-    :"Хід: "+state.turn;
-
-  $("vovScore").textContent=state.scores.Вов;
-  $("ariScore").textContent=state.scores.Арі;
-
-  $("vovPlayer").classList.toggle(
-    "active",
-    !state.result&&state.turn==="Вов"
+  викинути нову помилку(
+   "Спочатку входу на головну сторінку сайту."
   );
 
-  $("ariPlayer").classList.toggle(
-    "active",
-    !state.result&&state.turn==="Арі"
+ }
+
+ користувач=поточнийКористувач;
+
+ якщо(user.id===VOV_ID){
+
+  моєІм'я="Vov";
+
+ }інакше якщо(user.id===ARI_ID){
+
+  myName="Арі";
+
+ }інше{
+
+  викинути нову помилку(
+   "Цей обліковий запис не має доступу до гри."
   );
 
-  $("vovPlayer").classList.remove("winnerGlow");
-  $("ariPlayer").classList.remove("winnerGlow");
+ }
 
-  if(state.result==="Переміг Вов!"){
-    $("vovPlayer").classList.add("winnerGlow");
-  }
+ очікувати loadState();
 
-  if(state.result==="Перемогла Арі!"){
-    $("ariPlayer").classList.add("winnerGlow");
-  }
+ показати();
 
-  $("message").textContent=state.message;
-  $("result").textContent=state.result||"";
+ встановитиІнтервал(синхронізуватиСтатус,2500);
 
-  const board=$("board");
-  board.innerHTML="";
+}зловити(e){
 
-  state.cards.forEach((symbol,index)=>{
-    const card=document.createElement("button");
-    card.type="button";
-    card.className="card";
+ statusEl.textContent="Помилка: "+e.message;
+ turnEl.textContent="Перевір підключення.";
 
-    const isMatched=state.matched.includes(index);
-    const isOpen=state.opened.includes(index);
-    const visible=isMatched||isOpen;
+ rollButton.disabled=true;
+ newGameButton.disabled=true;
 
-    const emoji=document.createElement("span");
-    emoji.className="card-icon";
-    emoji.textContent=visible?symbol:"❔";
+ console.error(e);
 
-    card.appendChild(emoji);
-
-    if(isMatched){
-      card.classList.add("matched");
-    }else if(isOpen){
-      card.classList.add("open");
-    }
-
-    card.disabled=
-      visible||
-      busy||
-      !!state.result||
-      player!==state.turn||
-      state.opened.length>=2;
-
-    card.addEventListener("click",()=>flip(index));
-    board.appendChild(card);
-  });
-
-  renderStats();
-}
-
-/* ЗБЕРЕЖЕННЯ СПІЛЬНОГО СТАНУ */
-
-async function save(){
-  if(!state)return false;
-
-  try{
-    const {error}=await client
-      .from("memory_game_rooms")
-      .upsert({
-        room_code:ROOM,
-        game_state:state,
-        updated_at:new Date().toISOString()
-      },{
-        onConflict:"room_code"
-      });
-
-    if(error){
-      state.message="Помилка збереження: "+error.message;
-      return false;
-    }
-
-    return true;
-  }catch(error){
-    state.message="Помилка з'єднання: "+error.message;
-    return false;
-  }
-}
-
-/* ЗАВАНТАЖЕННЯ СПІЛЬНОЇ ГРИ */
-
-async function load(){
-  if(loading||busy||!player)return;
-
-  loading=true;
-
-  try{
-    const {data,error}=await client
-      .from("memory_game_rooms")
-      .select("game_state")
-      .eq("room_code",ROOM)
-      .maybeSingle();
-
-    if(error){
-      $("message").textContent=
-        "Помилка завантаження: "+error.message;
-      return;
-    }
-
-    if(data?.game_state){
-      const oldVersion=data.game_state.version;
-
-      state=normalizeState(data.game_state);
-
-      if(oldVersion!==VERSION){
-        await save();
-      }
-
-      render();
-    }else{
-      state=newGame();
-      await save();
-      render();
-    }
-  }catch(error){
-    $("message").textContent=
-      "Помилка завантаження: "+error.message;
-  }finally{
-    loading=false;
-  }
-}
-
-/* ЗАВЕРШЕННЯ ПАРТІЇ */
-
-function finishGame(){
-  if(state.resultRecorded)return;
-
-  const vovScore=state.scores.Вов;
-  const ariScore=state.scores.Арі;
-
-  if(vovScore>ariScore){
-    state.result="Переміг Вов!";
-    state.totals.Вов.wins++;
-  }else if(ariScore>vovScore){
-    state.result="Перемогла Арі!";
-    state.totals.Арі.wins++;
-  }else{
-    state.result="Нічия!";
-    state.totals.Вов.draws++;
-    state.totals.Арі.draws++;
-  }
-
-  state.resultRecorded=true;
-  state.message="Партію завершено! Чудова гра! 💙❤️";
-}
-
-/* ВІДКРИТТЯ КАРТКИ */
-
-async function flip(index){
-  if(
-    busy||
-    !state||
-    state.result||
-    player!==state.turn||
-    state.opened.length>=2||
-    state.opened.includes(index)||
-    state.matched.includes(index)
-  ){
-    return;
-  }
-
-  busy=true;
-  state.opened.push(index);
-
-  /* ПЕРША КАРТКА */
-
-  if(state.opened.length===1){
-    state.message="Обирай другу картку!";
-    render();
-
-    await save();
-
-    busy=false;
-    render();
-    return;
-  }
-
-  /* ДРУГА КАРТКА */
-
-  render();
-
-  const first=state.opened[0];
-  const second=state.opened[1];
-
-  /* ЗНАЙШЛИ ПАРУ */
-
-  if(state.cards[first]===state.cards[second]){
-    state.matched.push(first,second);
-    state.opened=[];
-    state.scores[player]++;
-
-    if(state.matched.length===state.cards.length){
-      finishGame();
-    }else{
-      state.message="Є пара! Молодець, "+player+"! 🎉";
-    }
-
-    render();
-
-    await save();
-
-    busy=false;
-    render();
-    return;
-  }
-
-  /* НЕ ЗНАЙШЛИ ПАРУ */
-
-  state.message="Не збіглися! Передаємо хід.";
-  render();
-
-  await save();
-
-  if(mismatchTimer){
-    clearTimeout(mismatchTimer);
-  }
-
-  mismatchTimer=setTimeout(async()=>{
-    if(!state)return;
-
-    state.opened=[];
-    state.turn=state.turn==="Вов"?"Арі":"Вов";
-    state.message="Тепер хід: "+state.turn;
-
-    render();
-
-    await save();
-
-    busy=false;
-    mismatchTimer=null;
-    render();
-  },1200);
-}
-
-/* ВИЗНАЧЕННЯ ГРАВЦЯ */
-
-async function enterGame(){
-  try{
-    const {data,error}=await client.auth.getSession();
-
-    if(error){
-      $("loginMessage").textContent=error.message;
-      return;
-    }
-
-    if(recoveryMode)return;
-
-    const session=data.session;
-
-    if(!session){
-      player="";
-      $("login").classList.remove("hidden");
-      $("game").classList.add("hidden");
-      return;
-    }
-
-    if(session.user.id===VOV_ID){
-      player="Вов";
-    }else if(session.user.id===ARI_ID){
-      player="Арі";
-    }else{
-      player="";
-      await client.auth.signOut();
-
-      $("loginMessage").textContent=
-        "Цей акаунт не має доступу.";
-      return;
-    }
-
-    $("login").classList.add("hidden");
-    $("game").classList.remove("hidden");
-    $("welcome").textContent="Вітаємо, "+player+"! 💙❤️";
-
-    await load();
-  }catch(error){
-    $("loginMessage").textContent=
-      "Помилка входу: "+error.message;
-  }
-}
-
-/* ВХІД В АКАУНТ */
-
-$("loginForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-
-  $("loginMessage").textContent="Входимо…";
-
-  try{
-    const {error}=await client.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
-    });
-
-    if(error){
-      $("loginMessage").textContent=
-        "Помилка входу: "+error.message;
-      return;
-    }
-
-    $("loginMessage").textContent="";
-    await enterGame();
-  }catch(error){
-    $("loginMessage").textContent=
-      "Помилка входу: "+error.message;
-  }
-});
-
-/* ВІДНОВЛЕННЯ ПАРОЛЯ */
-
-$("forgotPassword").addEventListener("click",async()=>{
-  const email=$("email").value.trim();
-
-  if(!email){
-    $("loginMessage").textContent=
-      "Спочатку введіть свою електронну пошту.";
-    return;
-  }
-
-  $("loginMessage").textContent="Надсилаємо лист…";
-
-  try{
-    const {error}=await client.auth.resetPasswordForEmail(email,{
-      redirectTo:
-        "https://kompozutor.github.io/vovari-nasha-terytoriia/game.html"
-    });
-
-    $("loginMessage").textContent=error
-      ?"Помилка: "+error.message
-      :"Лист для відновлення пароля надіслано! ❤️";
-  }catch(error){
-    $("loginMessage").textContent=
-      "Помилка: "+error.message;
-  }
-});
-
-/* ЗБЕРЕЖЕННЯ НОВОГО ПАРОЛЯ */
-
-$("recoveryForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-
-  const password=$("newPassword").value;
-
-  if(password.length<6){
-    $("recoveryMessage").textContent=
-      "Пароль має містити щонайменше 6 символів.";
-    return;
-  }
-
-  $("recoveryMessage").textContent="Зберігаємо…";
-
-  try{
-    const {error}=await client.auth.updateUser({
-      password:password
-    });
-
-    if(error){
-      $("recoveryMessage").textContent=error.message;
-      return;
-    }
-
-    $("recoveryMessage").textContent=
-      "Новий пароль успішно збережено! ❤️";
-
-    $("recoveryForm").reset();
-
-    await client.auth.signOut();
-
-    recoveryMode=false;
-
-    $("recovery").classList.add("hidden");
-    $("loginForm").classList.remove("hidden");
-    $("loginMessage").textContent=
-      "Тепер увійдіть із новим паролем.";
-  }catch(error){
-    $("recoveryMessage").textContent=
-      "Помилка: "+error.message;
-  }
-});
-
-/* НОВА ГРА */
-
-$("restart").addEventListener("click",async()=>{
-  if(!player||!state||busy||loading)return;
-
-  if(mismatchTimer){
-    clearTimeout(mismatchTimer);
-    mismatchTimer=null;
-  }
-
-  busy=true;
-
-  const totals=normalizeTotals(state.totals);
-
-  state=newGame(totals);
-  render();
-
-  await save();
-
-  busy=false;
-  render();
-});
-
-/* ВИХІД */
-
-$("logout").addEventListener("click",async()=>{
-  if(mismatchTimer){
-    clearTimeout(mismatchTimer);
-    mismatchTimer=null;
-  }
-
-  busy=false;
-  player="";
-  state=null;
-
-  try{
-    await client.auth.signOut();
-  }catch(error){
-    console.error("Помилка виходу:",error);
-  }
-
-  $("game").classList.add("hidden");
-  $("login").classList.remove("hidden");
-  $("loginForm").classList.remove("hidden");
-  $("recovery").classList.add("hidden");
-
-  $("loginMessage").textContent="";
-  $("recoveryMessage").textContent="";
-});
-
-/* СПІЛЬНА СИНХРОНІЗАЦІЯ */
-
-channel=client
-  .channel("vovari-shared-game")
-  .on("postgres_changes",{
-    event:"*",
-    schema:"public",
-    table:"memory_game_rooms",
-    filter:"room_code=eq."+ROOM
-  },async()=>{
-    if(player&&!busy&&!loading){
-      await load();
-    }
-  })
-  .subscribe();
-
-/* ОБРОБКА ВІДНОВЛЕННЯ ПАРОЛЯ */
-
-client.auth.onAuthStateChange(event=>{
-  if(event==="PASSWORD_RECOVERY"){
-    recoveryMode=true;
-
-    $("login").classList.remove("hidden");
-    $("game").classList.add("hidden");
-
-    $("loginForm").classList.add("hidden");
-    $("recovery").classList.remove("hidden");
-
-    $("loginMessage").textContent=
-      "Введіть новий пароль.";
-  }
-});
-
-/* ЗАПУСК */
-
-await enterGame();
+ }
 
 })();
-</script>
+
+/* Збільшення фотографій */
+
+document.querySelectorAll(".realm img").forEach(img=>{
+
+ img.addEventListener("клік",()=>{
+
+  const overlay=document.createElement("div");
+
+  overlay.style.cssText=
+   "положення:фіксоване;вставка:0;фон:#090812;"+
+   "z-index:99999;display:flex;align-items:center;"+
+   "justify-content:center;padding:8px";
+
+  const збільшено=document.createElement("зображення");
+
+  збільшений.вихідний_файл=зображення.вихідний_файл;
+
+  збільшений.style.cssText=
+   "максимальна ширина: 100%; максимальна висота: 100%; розмір об'єкта: містить";
+
+  overlay.appendChild(збільшено);
+
+  overlay.onclick=()=>overlay.remove();
+
+  document.body.appendChild(оверлей);
+
+ });
+
+});
+</скрипт>
 
 </body>
 </html>
