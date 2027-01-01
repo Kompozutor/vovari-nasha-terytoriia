@@ -183,8 +183,9 @@ function render(){
   document.getElementById("ariScore").textContent=gameState.scores?.ari||0;
 
   document.getElementById("vovWins").textContent=gameState.stats?.vovWins||0;
-  document.getElementById("ariWins").textContent=gameState.stats?.ariWins||0;
-  document.getElementById("draws").textContent=gameState.stats?.draws||0;
+document.getElementById("ariWins").textContent=gameState.stats?.ariWins||0;
+document.getElementById("vovDraws").textContent=gameState.stats?.draws||0;
+document.getElementById("ariDraws").textContent=gameState.stats?.draws||0;
 
   document.getElementById("vovPlayer").classList.toggle("active",gameState.currentTurn==="vov");
   document.getElementById("ariPlayer").classList.toggle("active",gameState.currentTurn==="ari");
