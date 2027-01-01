@@ -1,577 +1,725 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#171525">
 <title>ВОВАРІ — Подорож крізь 4 стихії</title>
-
 <style>
 *{box-sizing:border-box}
-
-.realm img{
- display:block;
- width:100%;
- height:125px;
- object-fit:cover;
- cursor:zoom-in;
-}
-
-body{
- margin:0;
- padding:10px;
- background:#171525;
- color:white;
- font-family:Arial,sans-serif;
- text-align:center;
-}
-
-h1{color:#ffd879;font-size:22px}
-.subtitle{color:#ddd;margin-bottom:14px}
-
-.board{
- width:100%;
- max-width:1100px;
- margin:auto;
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
-}
-
-.realm{
- position:relative;
- min-width:0;
- overflow:hidden;
- border:2px solid #ffffff66;
- border-radius:12px;
- background:#29243e;
- isolation:isolate;
- animation:realmGlow 4s ease-in-out infinite;
-}
-
-/* 🌴 ДЖУНГЛІ */
-.realm[data-realm="jungle"]{
- border-color:#36d66b;
- animation:jungleGlow 3s ease-in-out infinite;
-}
-
-/* 🦁 САФАРІ */
-.realm[data-realm="safari"]{
- border-color:#e9b34b;
- animation:safariGlow 3.5s ease-in-out infinite;
-}
-
-/* 🌊 МОРЕ */
-.realm[data-realm="sea"]{
- border-color:#36c9ff;
- animation:seaGlow 3s ease-in-out infinite;
-}
-
-/* 🌋 ВУЛКАН */
-.realm[data-realm="volcano"]{
- border-color:#ff5938;
- animation:volcanoGlow 2.5s ease-in-out infinite;
-}
-
-@keyframes jungleGlow{
- 0%,100%{box-shadow:0 0 5px #20d65a55}
- 50%{box-shadow:0 0 24px #20ff6a99}
-}
-
-@keyframes safariGlow{
- 0%,100%{box-shadow:0 0 5px #e9b34b55}
- 50%{box-shadow:0 0 24px #ffc247aa}
-}
-
-@keyframes seaGlow{
- 0%,100%{box-shadow:0 0 5px #36c9ff55}
- 50%{box-shadow:0 0 25px #36c9ffff}
-}
-
-@keyframes volcanoGlow{
- 0%,100%{box-shadow:0 0 6px #ff452855}
- 50%{box-shadow:0 0 28px #ff3510cc}
-}
-
-/* 🌴 РУХ ЛИСТЯ — ДЖУНГЛІ */
-.realm[data-realm="jungle"] img{
- animation:jungleMove 5s ease-in-out infinite;
-}
-
-@keyframes jungleMove{
- 0%,100%{filter:saturate(1)}
- 50%{filter:saturate(1.35) brightness(1.08)}
-}
-
-/* 🦁 ЗОЛОТЕ СЯЙВО — САФАРІ */
-.realm[data-realm="safari"] img{
- animation:safariMove 4s ease-in-out infinite;
-}
-
-@keyframes safariMove{
- 0%,100%{filter:sepia(0) brightness(1)}
- 50%{filter:sepia(.22) brightness(1.16)}
-}
-
-/* 🌊 ХВИЛІ — МОРЕ */
-.realm[data-realm="sea"] img{
- animation:seaMove 3.5s ease-in-out infinite;
-}
-
-@keyframes seaMove{
- 0%,100%{filter:brightness(1) saturate(1)}
- 50%{filter:brightness(1.2) saturate(1.4)}
-}
-
-/* 🌋 ЖАР — ВУЛКАН */
-.realm[data-realm="volcano"] img{
- animation:volcanoMove 2s ease-in-out infinite;
-}
-
-@keyframes volcanoMove{
- 0%,100%{filter:brightness(1) saturate(1)}
- 50%{filter:brightness(1.25) saturate(1.5)}
-}
-
-/* Не вимикати анімацію для фішок */
-@media(prefers-reduced-motion:reduce){
- .realm,.realm img{animation:none!important}
-}
-
-.token{
- position:absolute;
- width:17px;
- height:17px;
- border:2px solid white;
- border-radius:50%;
- display:flex;
- align-items:center;
- justify-content:center;
- font-size:9px;
- font-weight:bold;
- color:white;
- transform:translate(-50%,-50%);
- box-shadow:0 1px 5px #000;
- z-index:20;
- pointer-events:none;
-}
-
+body{margin:0;padding:10px;background:#171525;color:#fff;font:15px Arial,sans-serif;text-align:center}
+h1{font-size:22px;color:#ffd879;margin:8px 0}
+.sub{color:#ddd;margin-bottom:12px}
+.board{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.realm{position:relative;min-width:0;overflow:hidden;border:2px solid;border-radius:12px;isolation:isolate;background:#29243e;min-height:130px}
+.realm img{display:block;width:100%;height:145px;object-fit:cover;cursor:zoom-in}
+.realm[data-realm=jungle]{border-color:#36d66b;box-shadow:0 0 14px #20ff6a55;animation:jglow 3s infinite}
+.realm[data-realm=safari]{border-color:#e9b34b;box-shadow:0 0 14px #ffc24755;animation:sglow 3.5s infinite}
+.realm[data-realm=sea]{border-color:#71db9a;box-shadow:0 0 14px #71db9a55;animation:wglow 3s infinite}
+.realm[data-realm=volcano]{border-color:#ff5938;box-shadow:0 0 14px #ff351055;animation:vglow 2.5s infinite}
+.realm:after{content:attr(data-title);position:absolute;left:7px;top:6px;padding:5px 8px;border-radius:8px;background:#10101dcc;font-weight:bold;font-size:13px;pointer-events:none}
+.token{position:absolute;width:21px;height:21px;border:2px solid white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;transform:translate(-50%,-50%);box-shadow:0 1px 7px #000;z-index:5;pointer-events:none}
 .token.vov{background:#167bff}
 .token.ari{background:#e52d55}
-
-.panel{
- width:100%;
- max-width:700px;
- margin:10px auto 16px;
- padding:14px;
- background:#29243e;
- border:1px solid #ffffff44;
- border-radius:14px;
-}
-
-.panel h2{
- margin:4px 0 12px;
- color:#ffd879;
- font-size:20px;
-}
-
-.dice{
- font-size:42px;
- margin:8px;
- min-height:54px;
-}
-
-#turnText{
- font-size:17px;
- font-weight:bold;
- margin:8px;
-}
-
-button{
- display:block;
- width:100%;
- max-width:420px;
- margin:9px auto;
- padding:14px 18px;
- background:#ffd879;
- color:#171525;
- border:0;
- border-radius:10px;
- font-size:17px;
- font-weight:bold;
- cursor:pointer;
-}
-
-button:disabled{
- opacity:.4;
- cursor:not-allowed;
-}
-
-button.newgame{
- background:#e9e4ff;
- margin-top:18px;
-}
-
-.players{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:14px;
-}
-
-.player{
- padding:12px;
- border-radius:10px;
- background:#171525;
- border:2px solid #ffffff33;
-}
-
-.player strong{
- display:block;
- font-size:19px;
- margin-bottom:8px;
-}
-
-.position{
- font-size:26px;
- color:#ffd879;
-}
-
-.small{
- font-size:12px;
- color:#bbb;
- line-height:1.5;
-}
-
-#status{
- line-height:1.5;
- margin:12px 0;
- min-height:22px;
- overflow-wrap:anywhere;
-}
-
-@media(max-width:500px){
- body{padding:5px}
- h1{font-size:18px}
- .subtitle{font-size:13px}
- .board{gap:6px}
- .realm{border-width:1px;border-radius:7px}
- .panel{padding:10px}
- .panel h2{font-size:18px}
- button{font-size:15px;padding:13px}
-.token{width:15px;height:15px;font-size:8px;border-width:1px}
- .players{gap:6px}
- .player{padding:8px}
-}
+.panel{max-width:700px;margin:12px auto;padding:13px;background:#29243e;border:1px solid #ffffff44;border-radius:14px}
+.panel h2{margin:3px 0 10px;color:#ffd879;font-size:19px}
+.dice{font-size:40px;min-height:52px;margin:6px}
+#turnText{font-weight:bold;font-size:17px;margin:8px}
+.status{line-height:1.5;min-height:26px;margin:10px 0;overflow-wrap:anywhere}
+button{display:block;width:100%;max-width:440px;margin:8px auto;padding:14px;background:#ffd879;color:#171525;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{background:#e9e4ff}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.player{padding:10px;border-radius:10px;background:#171525;border:2px solid #ffffff33}
+.player strong{display:block;font-size:18px;margin-bottom:6px}
+.position{font-size:25px;color:#ffd879}
+.small{font-size:12px;color:#bbb;line-height:1.5}
+.effects{margin-top:7px;color:#f5d68b;font-size:12px;line-height:1.4}
+.cardbox{max-width:700px;margin:12px auto;padding:14px;background:linear-gradient(145deg,#38304d,#211e32);border:1px solid #ffd87988;border-radius:14px;display:none}
+.cardbox.show{display:block;animation:pop .35s ease-out}
+.cardtitle{font-size:20px;color:#ffd879;font-weight:bold;margin-bottom:8px}
+.cardtext{line-height:1.5}
+.modal{position:fixed;inset:0;background:#090812eF;z-index:10000;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modalinner{width:min(440px,100%);padding:18px;background:#29243e;border:1px solid #ffd879;border-radius:15px}
+.modalinner h3{color:#ffd879;margin:0 0 10px}
+.modalinner button{margin:7px auto}
+.realm.junglefx{animation:leafshake .7s}
+.realm.safarifx{animation:sandshake .7s}
+.realm.seafx{animation:waveshake .8s}
+.realm.volcanofx{animation:quake .7s}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:9000;display:none;align-items:center;justify-content:center;font-size:clamp(42px,12vw,90px);text-shadow:0 4px 18px #000}
+.fx.show{display:flex;animation:fxpop 1.15s ease-out forwards}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fxpop{0%{opacity:0;transform:scale(.5) rotate(-10deg)}25%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.4) translateY(-30px)}}
+@keyframes jglow{50%{box-shadow:0 0 24px #20ff6a99}}
+@keyframes sglow{50%{box-shadow:0 0 24px #ffc247aa}}
+@keyframes wglow{50%{box-shadow:0 0 25px #71db9aff}}
+@keyframes vglow{50%{box-shadow:0 0 28px #ff3510cc}}
+@keyframes leafshake{25%{transform:rotate(-1deg)}75%{transform:rotate(1deg)}}
+@keyframes sandshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes waveshake{50%{transform:translateY(-3px)}}
+@keyframes quake{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
+@media(max-width:500px){body{padding:5px}h1{font-size:18px}.realm img{height:115px}.realm{border-width:1px;border-radius:8px}.token{width:18px;height:18px;font-size:9px}.panel{padding:9px}.players{gap:5px}.player{padding:7px}button{font-size:15px;padding:13px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>🌍 ПОДОРОЖ КРІЗЬ 4 СТИХІЇ</h1>
-<div class="subtitle">ВОВ ❤️ АРІ 💙 — НАША ПРИГОДА</div>
+<div class="sub">ВОВ 💙 АРІ ❤️ — НАША ПРИГОДА</div>
 </header>
 
 <main class="board">
-
-<section class="realm" data-realm="volcano">
-<img src="./volcano.jpg" alt="Вулкан">
-</section>
-
-<section class="realm" data-realm="sea">
-<img src="./sea.jpg" alt="Море">
-</section>
-
-<section class="realm" data-realm="jungle">
-<img src="./jungle.jpg" alt="Джунглі">
-</section>
-
-<section class="realm" data-realm="safari">
-<img src="./safari.jpg" alt="Сафарі">
-</section>
-
+<section class="realm" data-realm="volcano" data-title="🌋 ВУЛКАН · 165–236"><img src="./volcano.jpg" alt="Вулкан"></section>
+<section class="realm" data-realm="sea" data-title="🌊 МОРЕ · 110–164"><img src="./sea.jpg" alt="Море"></section>
+<section class="realm" data-realm="jungle" data-title="🌿 ДЖУНГЛІ · 1–54"><img src="./jungle.jpg" alt="Джунглі"></section>
+<section class="realm" data-realm="safari" data-title="🦁 САФАРІ · 55–109"><img src="./safari.jpg" alt="Сафарі"></section>
 </main>
 
 <section class="panel">
-
-<h2>❤️💙 ГРАЄМО РАЗОМ</h2>
-
+<h2>🎲 ГРАЄМО РАЗОМ</h2>
 <div class="dice" id="dice">🎲 🎲</div>
 <div id="turnText">Підключення...</div>
-
-<button id="rollButton" disabled>
-🎲 КИНУТИ КУБИКИ
-</button>
-
-<div id="status">Завантаження гри...</div>
-
+<button id="rollButton" disabled>🎲 КИНУТИ КУБИКИ</button>
+<div class="status" id="status">Завантаження гри...</div>
 <div class="players">
-
-<div class="player">
-<strong>💙 ВОВ</strong>
-<div class="position" id="vovPosition">0</div>
-<div class="small">пройдено клітинок</div>
+<div class="player"><strong>💙 ВОВ</strong><div class="position" id="vovPosition">0</div><div class="small">клітинка</div><div class="effects" id="vovEffects"></div></div>
+<div class="player"><strong>❤️ АРІ</strong><div class="position" id="ariPosition">0</div><div class="small">клітинка</div><div class="effects" id="ariEffects"></div></div>
 </div>
-
-<div class="player">
-<strong>❤️ АРІ</strong>
-<div class="position" id="ariPosition">0</div>
-<div class="small">пройдено клітинок</div>
-</div>
-
-</div>
-
-<p class="small">
-236 клітинок. Для перемоги потрібно пройти за межі останньої клітинки.
-</p>
-
-<button id="newGameButton" class="newgame" disabled>
-🔄 ПОЧАТИ НОВУ ГРУ
-</button>
-
+<p class="small">236 клітинок. Перемагає той, хто доходить до клітинки 236 або перетинає її.</p>
+<button id="newGameButton" class="secondary" disabled>🔄 ПОЧАТИ НОВУ ГРУ</button>
 </section>
+
+<section class="cardbox" id="cardBox">
+<div class="cardtitle" id="cardTitle"></div>
+<div class="cardtext" id="cardText"></div>
+</section>
+<div class="modal" id="modal"><div class="modalinner"><h3 id="modalTitle">Обери дію</h3><div id="modalBody"></div></div></div>
+<div class="fx" id="fx"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
-
 <script>
-(async function(){
+(()=>{
+'use strict';
 
-const VOV_ID="5b04b7a6-0c46-4189-9cee-3f56f58663ad";
-const ARI_ID="33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const VOV_ID='5b04b7a6-0c46-4189-9cee-3f56f58663ad';
+const ARI_ID='33769a72-7aed-4eaf-991a-f8e6abc73f56';
 const SPACE_ID=window.COUPLE_SPACE_ID;
+const $=id=>document.getElementById(id);
+const names={Vov:'ВОВ 💙',Ari:'АРІ ❤️'};
+const other=p=>p==='Vov'?'Ari':'Vov';
 
-const statusEl=document.getElementById("status");
-const turnEl=document.getElementById("turnText");
-const diceEl=document.getElementById("dice");
-const rollButton=document.getElementById("rollButton");
-const newGameButton=document.getElementById("newGameButton");
+const special={
+jungle:[4,8,12,16,18,20,24,28,30,32,36,38,40,44,46,48,52,54],
+safari:[58,62,64,66,70,72,74,78,80,82,86,88,90,94,96,98,102,104,106,109],
+sea:[113,117,119,121,125,127,129,133,135,137,141,143,145,149,151,153,157,159,161,164],
+volcano:[168,170,172,176,178,180,184,186,188,192,194,196,200,202,204,208,210,212,216,218,220,224,226,228,232,234,236]
+};
 
-let client;
-let user;
-let myName;
-let state;
-let lastUpdated="";
+const defs={
+jungle:[
+['Стежка навпростець',5,'Ти знайшов приховану стежку. Зроби ще один додатковий хід.','extra'],
+['Вірний провідник',4,'Місцевий житель знає шлях. Пересунь будь-якого іншого гравця на свою клітинку.','moveToMe'],
+['Стрибок мавпи',4,'Схопися за ліану! Перемісти фішку на 1 сектор вище (вертикально по полю).','up'],
+['Тарзан',4,'Ти володар Джунглів! Поки ти перебуваєш у Джунглях, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Попутний вітер',4,'Бриз підштовхує в спину. Кинь 1 кубик і пройди вперед на стільки ж кроків.','oneForward'],
+['Густі хащі',2,'Ліани переплелися надто щільно. Пропусти наступний хід.','skip'],
+['Сипучі піски',2,'Земля під ногами попливла. Відійди на 3 кроки назад.','back3'],
+['Хижа ліана',2,'Рослина вхопила тебе за ногу. Кинь 1 кубик і відійди назад на стільки ж кроків.','oneBack'],
+['Загублений у хащах',1,'Кинь кубики: якщо не випав дубль — повернись на початок рівня Джунглів.','doubleOrStart'],
+['Дуель котів',2,'Обери суперника. Обидва кидайте по 1 кубику. Хто програв — іде на 5 кроків назад.','duel'],
+['Маскування',2,'Тебе не видно. Карта захистить від одного нападу суперника, потім скинь її.','shield'],
+['Голодний крокодил',2,'Кинь кубик: 1–3 — відійди на 5 кроків назад; 4–6 — пройди на 2 кроки вперед.','croc'],
+['Землетрус',2,'Усі гравці, що знаходяться у Джунглях, відходять на 2 кроки назад.','earthquake']
+],
+safari:[
+['Швидкий гепард',4,'Ти біжиш швидше за вітер! Зроби ще один додатковий хід.','extra'],
+['Слоняча підмога',3,'Обери друга і постав його фішку на свою клітинку.','moveToMe'],
+['Високий крок',3,'Ти перестрибнув яр. Перемісти фішку на 1 сектор вище.','up'],
+['Сімба',3,'Ти володар Саванни! Поки ти перебуваєш на Сафарі, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Обід під сонцем',3,'Спека виснажила тебе. Пропусти наступний хід.','skip'],
+['Крок у терни',3,'Колючки сповільнюють. Відійди на 3 кроки назад.','back3'],
+['Назад у хащі',2,'Повернись на самий старт гри (сектор №1).','start'],
+['Спека Сафарі',2,'Кинь кубики: якщо не випав дубль — повернись на початок рівня Сафарі.','doubleOrStart'],
+['Пограбування',2,'Кинь 1 кубик: ти йдеш вперед, а суперник назад на це число.','rob'],
+['Обмін тінями',1,'Поміняйся фішками з будь-яким гравцем на полі.','swap'],
+['Піщана пастка',4,'Стій на місці, поки не викинеш «6» або поки тебе не обжене інший гравець.','sandTrap'],
+['Прокляття останнього',3,'Останній гравець йде на +10 кроків, перший — на -10.','lastCurse'],
+['Міраж',3,'Кинь кубик: парне — +6 кроків вперед, непарне — -3 кроки назад.','mirage']
+],
+sea:[
+['Морський коник',3,'Хвиля несе тебе! Зроби ще один додатковий хід.','extra'],
+['Посейдон',2,'Ти володар Моря! Поки ти перебуваєш на Морі, робиш два ходи підряд. Карта залишається перед тобою.','leader'],
+['Сильна течія',4,'Вода тягне назад. Відійди на 5 кроків назад.','back5'],
+['Морська хвороба',4,'Тобі зле від хвиль. Пропусти наступний хід.','skip'],
+['Бермудський трикутник',3,'Кинь кубик: парне — +10 кроків, непарне — -10.','bermuda'],
+['Глибинний монстр',3,'Кинь кубики: якщо не дубль — повернись на початок рівня Моря.','doubleOrStart'],
+['Змитий у Джунглі',2,'Повернись на самий старт гри (сектор №1).','start'],
+['Відплив у Сафарі',2,'Повернись на початок рівня Сафарі.','safariStart'],
+['Цунамі',4,'Усі гравці на рівні Моря миттєво відходять на 5 кроків назад.','tsunami'],
+['Пастка штилю',4,'Не можеш ходити, поки не викинеш на кубиках «5» або «6».','calmTrap'],
+['Чорна мітка',3,'Забери у будь-якого гравця його карту захисту або бонус (якщо є).','steal'],
+['Водоворот',2,'Перемішай фішки всіх гравців, що зараз на Морі, між їхніми клітинками.','whirlpool']
+],
+volcano:[
+['Останній ривок',2,'Фініш уже видно! Зроби ще один додатковий хід.','extra'],
+['Дихання лави',4,'Важко дихати від попелу. Пропусти наступний хід.','skip'],
+['Крок у вогонь',4,'Земля палає. Відійди на 5 кроків назад.','back5'],
+['Гнів Вулкана',4,'Кинь кубики: якщо не дубль — повернись на початок рівня Вулкан.','doubleOrStart'],
+['Попіл до Джунглів',1,'Повернись на самий старт гри (сектор №1).','start'],
+['Викид у Сафарі',2,'Тебе відкинуло далеко. Повернись на початок рівня Сафарі.','safariStart'],
+['Обвал у Море',3,'Ти впав зі скелі у воду. Повернись на початок рівня Море.','seaStart'],
+['Прокляття лідера',6,'Лідер гри йде на 15 кроків назад, останній — на 15 вперед.','leaderCurse'],
+['Обмін місцями',5,'Поміняйся фішкою з будь-яким гравцем на полі.','swap'],
+['Виверження попелу',3,'Залиш карту перед собою: наступні 3 ходи віднімай 2 від результату кубиків.','ash'],
+['Ріка магми',2,'Усі гравці на парних секторах Вулкана повертаються на початок Моря.','lavaRiver']
+]
+};
 
-function initialState(){
- return {
-  players:{Vov:0,Ari:0},
-  turn:"Vov",
-  dice:[0,0],
-  finished:false,
-  winner:null,
-  message:"Гра починається! Першим ходить Вов."
- };
+const levelOf=p=>p<=54?'jungle':p<=109?'safari':p<=164?'sea':'volcano';
+const startOf={jungle:1,safari:55,sea:110,volcano:165};
+
+function shuffle(a){
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
 }
 
-function normalizeState(data){
- const fresh=initialState();
+function makeDecks(){
+let out={};
+for(const [r,list] of Object.entries(defs)){
+out[r]=shuffle(list.flatMap(([name,count,description,effect],i)=>Array.from({length:count},(_,n)=>({id:r+'-'+i+'-'+n,name,description,effect,realm:r}))));
+}
+return out;
+}
 
- if(!data||typeof data!=="object")return fresh;
+function initial(){
+return{
+players:{Vov:0,Ari:0},
+turn:'Vov',
+dice:[0,0],
+finished:false,
+winner:null,
+message:'Гра починається! Першим ходить Вов.',
+decks:makeDecks(),
+effects:{
+Vov:{leader:null,shield:0,bonus:0,skip:0,sandTrap:false,calmTrap:false,ash:0},
+Ari:{leader:null,shield:0,bonus:0,skip:0,sandTrap:false,calmTrap:false,ash:0}
+},
+extraRolls:0,
+bonusQueue:0,
+leaderQueue:{Vov:0,Ari:0},
+pending:null,
+lastCard:null
+};
+}
 
- return {
-  ...fresh,
-  ...data,
-  players:{
-   Vov:Number(data.players?.Vov)||0,
-   Ari:Number(data.players?.Ari)||0
-  },
-  dice:Array.isArray(data.dice)?data.dice:[0,0]
- };
+function norm(s){
+let x=initial();
+if(!s||typeof s!=='object')return x;
+return{
+...x,...s,
+players:{Vov:Number(s.players?.Vov)||0,Ari:Number(s.players?.Ari)||0},
+effects:{
+Vov:{...x.effects.Vov,...s.effects?.Vov},
+Ari:{...x.effects.Ari,...s.effects?.Ari}
+},
+decks:s.decks||x.decks,
+leaderQueue:{...x.leaderQueue,...s.leaderQueue},
+bonusQueue:Number(s.bonusQueue)||0,
+dice:Array.isArray(s.dice)?s.dice:[0,0]
+};
 }
 
 function line(n,x1,y1,x2,y2){
- const points=[];
-
- for(let i=0;i<n;i++){
-  const t=n===1?0:i/(n-1);
-  points.push([
-   x1+(x2-x1)*t,
-   y1+(y2-y1)*t
-  ]);
- }
-
- return points;
+return Array.from({length:n},(_,i)=>{
+let t=n===1?0:i/(n-1);
+return[x1+(x2-x1)*t,y1+(y2-y1)*t];
+});
 }
-
-function build(parts){
- return parts.flatMap(p=>line(p[0],p[1],p[2],p[3],p[4]));
-}
-
-/* Маршрути: джунглі 1–54, сафарі 55–109,
-   море 110–164, вулкан 165–236 */
+function build(parts){return parts.flatMap(p=>line(...p));}
 
 const routes={
-
- jungle:build([
-  [11,5,89,96,89],
-  [1,96,89,96,76],
-  [10,93,73,7,73],
-  [1,7,73,7,64],
-  [11,7,52,94,52],
-  [1,94,52,94,40],
-  [10,91,30,10,30],
-  [1,6,30,6,19],
-  [8,13,10,74,10]
- ]),
-
- safari:build([
-  [7,27,10,87,10],
-  [1,82,10,82,20],
-  [9,82,29,10,29],
-  [1,7,29,7,40],
-  [9,11,50,91,50],
-  [1,82,50,82,60],
-  [9,83,67,8,67],
-  [1,8,67,8,78],
-  [10,11,87,91,87],
-  [7,91,77,91,10]
- ]),
-
- sea:build([
-  [7,65,90,14,90],
-  [10,14,78,93,78],
-  [1,93,78,93,65],
-  [9,88,54,20,54],
-  [1,14,54,14,43],
-  [8,22,30,87,30],
-  [1,93,30,93,19],
-  [11,93,10,5,10],
-  [7,5,10,5,90]
- ]),
-
- volcano:build([
-  [6,93,72,93,12],
-  [9,83,12,13,12],
-  [4,5,18,5,51],
-  [3,14,53,23,28],
-  [3,33,28,33,53],
-  [3,42,53,42,28],
-  [3,52,28,52,53],
-  [3,62,53,62,28],
-  [3,72,28,72,53],
-  [3,82,53,82,28],
-  [3,92,28,92,53],
-  [10,92,65,5,65],
-  [2,5,78,14,82],
-  [7,23,82,83,82],
-  [2,83,72,83,91],
-  [8,73,91,5,91]
- ])
-
+jungle:build([[11,5,89,96,89],[1,96,89,96,76],[10,93,73,7,73],[1,7,73,7,64],[11,7,52,94,52],[1,94,52,94,40],[10,91,30,10,30],[1,10,30,6,19],[8,13,10,74,10]]),
+safari:build([[7,10,89,90,89],[1,90,89,95,78],[9,90,78,10,78],[1,10,78,5,65],[9,10,65,90,65],[1,90,65,95,52],[9,90,52,10,52],[1,10,52,5,39],[10,10,39,90,39],[7,95,30,95,10]]),
+sea:build([[7,65,90,14,90],[10,14,78,93,78],[1,93,78,93,65],[9,88,54,20,54],[1,14,54,14,43],[8,22,30,87,30],[1,87,30,93,19],[11,93,10,5,10],[7,5,10,5,90]]),
+volcano:build([[6,93,72,93,12],[9,83,12,13,12],[4,5,18,5,51],[3,14,53,23,28],[3,33,28,33,53],[3,42,53,42,28],[3,52,28,52,53],[3,62,53,62,28],[3,72,28,72,53],[3,82,53,82,28],[3,92,28,92,53],[10,92,65,5,65],[2,5,78,14,82],[7,23,82,83,82],[2,83,72,83,91],[8,73,91,5,91]])
 };
 
-function realmFor(position){
+let client,user,myName,state,lastUpdated='',busy=false;
 
- if(position<=54){
-  return {
-   name:"jungle",
-   local:Math.max(1,position)
-  };
- }
-
- if(position<=109){
-  return {
-   name:"safari",
-   local:position-54
-  };
- }
-
- if(position<=164){
-  return {
-   name:"sea",
-   local:position-109
-  };
- }
-
- return {
-  name:"volcano",
-  local:Math.min(72,position-164)
- };
+function realmInfo(pos){
+if(pos<=54)return{name:'jungle',local:Math.max(1,pos)};
+if(pos<=109)return{name:'safari',local:pos-54};
+if(pos<=164)return{name:'sea',local:pos-109};
+return{name:'volcano',local:Math.min(72,pos-164)};
 }
 
-function placeToken(player,position){
-
- const info=realmFor(position);
- const route=routes[info.name];
-
- if(!route)return;
-
- const realm=document.querySelector(
-  '[data-realm="'+info.name+'"]'
- );
-
- if(!realm)return;
-
- const index=Math.max(
-  0,
-  Math.min(route.length-1,info.local-1)
- );
-
- const point=route[index];
-
- if(!point)return;
-
- const token=document.createElement("div");
-
- token.className="token "+
-  (player==="Vov"?"vov":"ari");
-
- token.textContent=player==="Vov"?"В":"А";
-
- const offset=player==="Vov"?-2:-3;
-
-const shift=player==="Vov"?-2:-6;
-token.style.left=(point[0]+shift)+"%";
- token.style.top=(point[1]+offset)+"%";
-
- realm.appendChild(token);
+function put(p,pos){
+if(pos<=0)return;
+let info=realmInfo(pos);
+let r=document.querySelector('[data-realm="'+info.name+'"]');
+let pt=routes[info.name][Math.max(0,Math.min(routes[info.name].length-1,info.local-1))];
+if(!r||!pt)return;
+let t=document.createElement('div');
+t.className='token '+(p==='Vov'?'vov':'ari');
+t.textContent=p==='Vov'?'В':'А';
+t.style.left=(pt[0]+(p==='Vov'?-2:2))+'%';
+t.style.top=(pt[1]+(p==='Vov'?-2:2))+'%';
+r.appendChild(t);
 }
 
-function drawTokens(){
-
- document.querySelectorAll(".token").forEach(
-  token=>token.remove()
- );
-
- if(!state)return;
-
- placeToken("Vov",state.players.Vov);
- placeToken("Ari",state.players.Ari);
+function effectsText(p){
+let e=state.effects[p],a=[];
+if(e.leader)a.push(({jungle:'🌿 Тарзан',safari:'🦁 Сімба',sea:'🌊 Посейдон'})[e.leader]+' — два ходи підряд');
+if(e.shield)a.push('🛡️ Маскування');
+if(e.bonus)a.push('✨ Бонус');
+if(e.sandTrap)a.push('🏜️ Піщана пастка');
+if(e.calmTrap)a.push('🌊 Пастка штилю');
+if(e.ash)a.push('🌋 Попіл: ще '+e.ash+' ход(и), −2');
+if(e.skip)a.push('⏭️ Пропуск: '+e.skip);
+return a.join('<br>');
 }
 
 function show(){
+if(!state)return;
+$('vovPosition').textContent=state.players.Vov;
+$('ariPosition').textContent=state.players.Ari;
+$('vovEffects').innerHTML=effectsText('Vov');
+$('ariEffects').innerHTML=effectsText('Ari');
+$('dice').textContent=state.dice[0]?'🎲 '+state.dice[0]+'　🎲 '+state.dice[1]:'🎲 🎲';
+$('turnText').textContent=state.finished?'🏆 Переможець: '+state.winner:'Зараз ходить: '+names[state.turn];
+$('status').textContent=state.message||'Гра триває.';
+$('rollButton').disabled=!user||busy||state.finished||state.turn!==myName||!!state.pending;
+$('newGameButton').disabled=!user||busy;
+document.querySelectorAll('.token').forEach(t=>t.remove());
+put('Vov',state.players.Vov);
+put('Ari',state.players.Ari);
+if(state.pending)renderPending();else closeModal();
+}
 
- if(!state)return;
+async function save(){
+let now=new Date().toISOString();
+let{error}=await client.from('adventure_game_rooms').upsert({
+space_id:SPACE_ID,game_state:state,updated_by:user.id,updated_at:now
+},{onConflict:'space_id'});
+if(error)throw error;
+lastUpdated=now;
+show();
+}
 
- document.getElementById("vovPosition").textContent=
-  state.players.Vov;
+async function load(){
+let{data,error}=await client.from('adventure_game_rooms').select('game_state,updated_at').eq('space_id',SPACE_ID).maybeSingle();
+if(error)throw error;
+if(!data){state=initial();await save();}
+else{state=norm(data.game_state);lastUpdated=data.updated_at;show();}
+}
 
- document.getElementById("ariPosition").textContent=
-  state.players.Ari;
+async function sync(){
+if(busy)return;
+try{
+let{data,error}=await client.from('adventure_game_rooms').select('game_state,updated_at').eq('space_id',SPACE_ID).maybeSingle();
+if(!error&&data&&data.updated_at!==lastUpdated){
+state=norm(data.game_state);
+lastUpdated=data.updated_at;
+show();
+}
+}catch(e){console.error(e);}
+}
 
- diceEl.textContent=state.dice[0]
-  ?"🎲 "+state.dice[0]+"　🎲 "+state.dice[1]
-  :"🎲 🎲";
+function fx(realm,emoji){
+let el=$('fx');
+el.textContent=emoji||({jungle:'🍃🐒',safari:'🌪️🐾',sea:'🌊🫧',volcano:'🌋🔥'})[realm];
+el.className='fx show';
+let box=document.querySelector('[data-realm="'+realm+'"]');
+if(box){
+box.classList.remove('junglefx','safarifx','seafx','volcanofx');
+void box.offsetWidth;
+box.classList.add(({jungle:'junglefx',safari:'safarifx',sea:'seafx',volcano:'volcanofx'})[realm]);
+}
+setTimeout(()=>el.className='fx',1200);
+}
 
- if(state.finished){
+function setPos(p,n){
+state.players[p]=Math.max(0,Math.min(236,n));
+if(state.players[p]>=236){
+state.finished=true;
+state.winner=names[p];
+state.message='🏆 '+names[p]+' дістається фінішу! Перемога!';
+}
+}
 
-  turnEl.textContent="🏆 Переможець: "+state.winner+"!";
-  statusEl.textContent="Подорож завершена!";
+function cardAt(pos){
+let realm=levelOf(pos);
+return special[realm].includes(pos);
+}
 
- }else{
+function drawCard(p){
+let r=levelOf(state.players[p]),deck=state.decks[r];
+if(!deck||!deck.length)return;
+let card=deck.shift();
+deck.push(card);
+state.lastCard=card;
+state.pending={card,player:p,stage:'resolve'};
+fx(r);
+$('cardBox').classList.add('show');
+$('cardTitle').textContent=card.name+' · '+({jungle:'🌿 Джунглі',safari:'🦁 Сафарі',sea:'🌊 Море',volcano:'🌋 Вулкан'})[r];
+$('cardText').textContent=card.description;
+state.message='Витягнуто карту: '+card.name+'. Спочатку виконуємо її ефект.';
+resolveCard(p,card);
+}
 
-  turnEl.textContent="Зараз ходить: "+
-   (state.turn==="Vov"?"💙 ВОВ":"❤️ АРІ");
+function ask(title,buttons){
+$('modalTitle').textContent=title;
+let b=$('modalBody');
+b.innerHTML='';
+for(const item of buttons){
+let x=document.createElement('button');
+x.textContent=item.label;
+x.onclick=()=>{closeModal();item.run();};
+b.appendChild(x);
+}
+$('modal').classList.add('show');
+}
 
-  statusEl.textContent=
-   state.message||"Гра триває.";
+function closeModal(){$('modal').classList.remove('show');}
 
- }
+function finishEffect(p,msg,extra=0){
+state.message=msg;
+state.pending=null;
+state.extraRolls=(state.extraRolls||0)+extra;
+continueAfterCard(p);
+if(!busy)save().catch(e=>console.error('Збереження ефекту:',e));
+}
 
- rollButton.disabled=
+function chooseOpponent(p,title,fn){
+let q=other(p);
+ask(title,[{label:names[q],run:()=>fn(q)}]);
+}
+
+function resolveCard(p,c){
+let e=state.effects[p],op=other(p),r=c.realm;
+const done=(msg,bonus=0)=>finishEffect(p,msg,bonus);
+switch(c.effect){
+case'extra':done(c.name+': отримуєш додатковий хід.',1);break;
+case'leader':
+e.leader=r;
+done(c.name+': карта діє, поки ти на цьому рівні. Два ходи підряд.',0);
+break;
+case'moveToMe':
+chooseOpponent(p,'Кого пересунути на твою клітинку?',q=>{setPos(q,state.players[p]);done(names[q]+' переміщується на твою клітинку.');});
+break;
+case'up':{
+let pos=state.players[p],info=realmInfo(pos),route=routes[info.name],idx=info.local-1,pt=route[idx],best=-1,score=Infinity;
+for(let i=0;i<route.length;i++){
+let q=route[i];
+if(q[1]<pt[1]-1){
+let v=Math.abs(q[0]-pt[0])*2+(pt[1]-q[1]);
+if(v<score){score=v;best=i;}
+}
+}
+let base={jungle:0,safari:54,sea:109,volcano:164}[info.name];
+setPos(p,best>=0?base+best+1:pos+1);
+done('Стрибок! Фішка переміщується вертикально на сектор вище.');
+break;
+}
+case'oneForward':{
+let d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
+done('Кубик: '+d+'. Рух уперед на '+d+'.');
+break;
+}
+case'oneBack':{
+let d=die();state.dice=[d,0];setPos(p,state.players[p]-d);
+done('Кубик: '+d+'. Рух назад на '+d+'.');
+break;
+}
+case'skip':e.skip++;done('Наступний хід буде пропущено.');break;
+case'back3':setPos(p,state.players[p]-3);done('Назад на 3 клітинки.');break;
+case'back5':setPos(p,state.players[p]-5);done('Назад на 5 клітинок.');break;
+case'start':setPos(p,1);done('Повернення на старт гри — клітинка 1.');break;
+case'safariStart':setPos(p,55);done('Повернення на початок Сафарі — клітинка 55.');break;
+case'seaStart':setPos(p,110);done('Повернення на початок Моря — клітинка 110.');break;
+case'doubleOrStart':{
+let a=die(),b=die();state.dice=[a,b];
+if(a!==b)setPos(p,startOf[r]);
+done(a===b?'Випав дубль! Ти залишаєшся на місці.':'Не випав дубль. Повернення на початок рівня.');
+break;
+}
+case'duel':
+chooseOpponent(p,'Обери суперника для дуелі',q=>{
+let a=die(),b=die();state.dice=[a,b];
+if(a>b){if(state.effects[q].shield)state.effects[q].shield=0;else setPos(q,state.players[q]-5);}
+else if(b>a){if(state.effects[p].shield)state.effects[p].shield=0;else setPos(p,state.players[p]-5);}
+done('Дуель: '+a+' проти '+b+'. '+(a===b?'Нічия.':a>b?names[p]+' переміг.':names[q]+' переміг.'));
+});
+break;
+case'shield':e.shield=1;done('Маскування активне: захист від наступного нападу.');break;
+case'croc':{
+let d=die();state.dice=[d,0];
+if(d<=3)setPos(p,state.players[p]-5);else setPos(p,state.players[p]+2);
+done('Крокодил: випало '+d+'. '+(d<=3?'Назад на 5.':'Вперед на 2.'));
+break;
+}
+case'earthquake':
+for(let q of ['Vov','Ari'])if(levelOf(state.players[q])==='jungle')setPos(q,state.players[q]-2);
+done('Землетрус! Усі в Джунглях відступили на 2.');
+fx('jungle','🌿💥');
+break;
+case'rob':{
+let d=die();state.dice=[d,0];setPos(p,state.players[p]+d);
+if(state.effects[op].shield)state.effects[op].shield=0;else setPos(op,state.players[op]-d);
+done('Пограбування: '+names[p]+' +'+d+', '+names[op]+' −'+d+'.');
+break;
+}
+case'swap':
+chooseOpponent(p,'З ким помінятися місцями?',q=>{
+let a=state.players[p];
+setPos(p,state.players[q]);
+setPos(q,a);
+done('Фішки помінялися місцями.');
+});
+break;
+case'sandTrap':e.sandTrap=true;done('Піщана пастка активна: чекай на 6 або поки суперник не обжене.');break;
+case'lastCurse':{
+let a=state.players.Vov,b=state.players.Ari;
+if(a>b){setPos('Vov',a-10);setPos('Ari',b+10);}
+else if(b>a){setPos('Ari',b-10);setPos('Vov',a+10);}
+done('Прокляття останнього виконано.');
+break;
+}
+case'mirage':{
+let d=die();state.dice=[d,0];
+if(d%2===0)setPos(p,state.players[p]+6);else setPos(p,state.players[p]-3);
+done('Міраж: випало '+d+'. '+(d%2===0?'+6 вперед.':'−3 назад.'));
+break;
+}
+case'bermuda':{
+let d=die();state.dice=[d,0];
+setPos(p,state.players[p]+(d%2===0?10:-10));
+done('Бермудський трикутник: '+d+'. '+(d%2===0?'+10 вперед.':'−10 назад.'));
+break;
+}
+case'tsunami':
+for(let q of ['Vov','Ari'])if(levelOf(state.players[q])==='sea')setPos(q,state.players[q]-5);
+done('Цунамі! Усі гравці на Морі відступили на 5.');
+fx('sea','🌊🌊');
+break;
+case'calmTrap':e.calmTrap=true;done('Пастка штилю активна: потрібна 5 або 6 на одному з кубиків.');break;
+case'steal':
+chooseOpponent(p,'У кого забрати карту?',q=>{
+let target=state.effects[q],options=[];
+if(target.shield)options.push({label:'🛡️ Маскування',run:()=>{target.shield=0;e.shield=1;done('Маскування викрадено!');}});
+if(target.bonus)options.push({label:'✨ Бонус',run:()=>{target.bonus=0;e.bonus=1;done('Бонус викрадено!');}});
+if(target.leader)options.push({label:'👑 '+({jungle:'Тарзан',safari:'Сімба',sea:'Посейдон'})[target.leader],run:()=>{
+let stolen=target.leader;
+target.leader=null;
+state.leaderQueue[q]=0;
+e.leader=stolen;
+state.leaderQueue[p]=levelOf(state.players[p])===stolen?2:0;
+done('Карту владики викрадено!');
+}});
+if(!options.length){done('У суперника немає карти захисту або бонусу.');return;}
+ask('Що забрати?',options);
+});
+break;
+case'whirlpool':{
+if(levelOf(state.players.Vov)==='sea'&&levelOf(state.players.Ari)==='sea'){
+let a=state.players.Vov;
+setPos('Vov',state.players.Ari);
+setPos('Ari',a);
+done('Водоворот поміняв фішки місцями!');
+}else done('На Морі немає двох фішок для перемішування.');
+fx('sea','🌀');
+break;
+}
+case'leaderCurse':{
+let a=state.players.Vov,b=state.players.Ari;
+if(a>b){setPos('Vov',a-15);setPos('Ari',b+15);}
+else if(b>a){setPos('Ari',b-15);setPos('Vov',a+15);}
+done('Прокляття лідера виконано.');
+break;
+}
+case'ash':e.ash=3;done('Виверження попелу: наступні 3 твої ходи −2 до суми кубиків.');fx('volcano','🌋☁️');break;
+case'lavaRiver':
+for(let q of ['Vov','Ari']){
+let pos=state.players[q];
+if(levelOf(pos)==='volcano'&&pos%2===0)setPos(q,110);
+}
+done('Ріка магми: гравці на парних секторах Вулкану повернуті на початок Моря.');
+fx('volcano','🔥🌊');
+break;
+default:done('Карту виконано.');
+}
+}
+
+function die(){return Math.floor(Math.random()*6)+1;}
+
+function continueAfterCard(p){
+if(state.finished)return;
+let r=levelOf(state.players[p]),leader=state.effects[p].leader;
+if(leader&&leader!==r){state.effects[p].leader=null;state.leaderQueue[p]=0;}
+let n=state.extraRolls||0;
+state.extraRolls=0;
+if(n>0)state.bonusQueue=(state.bonusQueue||0)+n;
+if(state.bonusQueue>0){
+state.turn=p;
+state.message+=' '+names[p]+' має додатковий хід після ефекту карти.';
+}else if(state.effects[p].leader===r){
+state.turn=p;
+if(!state.leaderQueue[p])state.leaderQueue[p]=2;
+state.message+=' '+names[p]+' продовжує ходити двічі за картою.';
+}else endTurn(p);
+show();
+}
+
+function endTurn(p){
+let q=other(p);
+state.turn=q;
+state.bonusQueue=0;
+state.leaderQueue[p]=0;
+let qr=levelOf(state.players[q]);
+if(state.effects[q].leader&&state.effects[q].leader!==qr){
+state.effects[q].leader=null;
+state.leaderQueue[q]=0;
+}
+if(state.effects[q].skip>0){
+state.effects[q].skip--;
+state.turn=p;
+state.message=names[q]+' пропускає хід через ефект карти.';
+let pr=levelOf(state.players[p]);
+if(state.effects[p].leader===pr)state.leaderQueue[p]=2;
+}else if(state.effects[q].leader===qr){
+state.leaderQueue[q]=2;
+}
+}
+
+function renderPending(){
+if(!state?.pending||myName!==state.pending.player||$('modal').classList.contains('show'))return;
+let c=state.pending.card,p=state.pending.player;
+if(c&&['moveToMe','duel','swap','steal'].includes(c.effect))resolveCard(p,c);
+}
+
+async function roll(){
+if(busy||!state||state.finished||state.turn!==myName||state.pending)return;
+busy=true;
+show();
+try{
+let p=myName,e=state.effects[p],d1=die(),d2=die(),sum=d1+d2;
+state.dice=[d1,d2];
+
+if(e.sandTrap){
+if(d1===6||d2===6)e.sandTrap=false;
+else if(state.players[other(p)]>state.players[p])e.sandTrap=false;
+else{
+state.message='Піщана пастка! Не випала 6 — залишаєшся на місці.';
+endTurn(p);await save();return;
+}
+}
+
+if(e.calmTrap){
+if(d1===5||d1===6||d2===5||d2===6)e.calmTrap=false;
+else{
+state.message='Штиль! Потрібно викинути 5 або 6. Ти залишаєшся на місці.';
+endTurn(p);await save();return;
+}
+}
+
+let penalty=e.ash>0?2:0;
+if(e.ash>0)e.ash--;
+let movement=Math.max(0,sum-penalty);
+let old=state.players[p];
+setPos(p,old+movement);
+if(state.finished){await save();return;}
+
+let realm=levelOf(state.players[p]);
+if(e.leader&&e.leader!==realm)e.leader=null;
+
+let isSpecial=cardAt(state.players[p]);
+if(isSpecial){drawCard(p);await save();return;}
+
+let bonus=(state.bonusQueue||0)>0;
+if(bonus){
+state.bonusQueue--;
+state.turn=p;
+state.message='Додатковий хід! '+names[p]+' кидає ще раз.';
+}else if(e.leader===realm&&state.leaderQueue[p]>0){
+state.leaderQueue[p]--;
+if(state.leaderQueue[p]>0){
+state.turn=p;
+state.message='Ефект '+({jungle:'Тарзана',safari:'Сімби',sea:'Посейдона'})[realm]+': ще один хід підряд.';
+}else{
+endTurn(p);
+state.message='Два ходи за картою виконано. Тепер ходить '+names[state.turn]+'.';
+}
+}else if(d1===d2){
+state.turn=p;
+state.message='Випав дубль! Ще один хід.';
+}else{
+endTurn(p);
+state.message=names[p]+' пройшов(ла) '+movement+' клітинок. Наступний хід: '+names[state.turn]+'.';
+}
+await save();
+}catch(err){
+$('status').textContent='Помилка збереження: '+err.message;
+console.error(err);
+}finally{
+busy=false;
+show();
+}
+}
+
+$('rollButton').addEventListener('click',roll);
+
+$('newGameButton').addEventListener('click',async()=>{
+if(!user||busy)return;
+if(!confirm('Почати нову спільну гру? Позиції та карти обох гравців буде скинуто.'))return;
+busy=true;
+state=initial();
+try{await save();}
+catch(e){$('status').textContent='Помилка: '+e.message;}
+finally{busy=false;show();}
+});
+
+document.querySelectorAll('.realm img').forEach(img=>img.addEventListener('click',()=>{
+let o=document.createElement('div');
+o.style.cssText='position:fixed;inset:0;background:#090812;z-index:99999;display:flex;align-items:center;justify-content:center;padding:8px';
+let z=document.createElement('img');
+z.src=img.src;
+z.style.cssText='max-width:100%;max-height:100%;object-fit:contain';
+o.appendChild(z);
+o.onclick=()=>o.remove();
+document.body.appendChild(o);
+}));
+
+(async()=>{
+try{
+if(!window.SUPABASE_URL||!window.SUPABASE_PUBLISHABLE_KEY||!SPACE_ID)throw Error('Не знайдено налаштування Supabase у config.js');
+client=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_PUBLISHABLE_KEY);
+let{data:{user:u},error}=await client.auth.getUser();
+if(error||!u)throw Error('Спочатку увійди на головній сторінці сайту.');
+user=u;
+if(u.id===VOV_ID)myName='Vov';
+else if(u.id===ARI_ID)myName='Ari';
+else throw Error('Цей обліковий запис не має доступу до гри.');
+await load();
+show();
+setInterval(sync,2500);
+}catch(e){
+$('status').textContent='Помилка: '+e.message;
+$('turnText').textContent='Перевір підключення.';
+console.error(e);
+}
+})();
+})();
+</script>
+</body>
+</html>
+led=
   !user||state.finished||state.turn!==myName;
 
  newGameButton.disabled=!user;
