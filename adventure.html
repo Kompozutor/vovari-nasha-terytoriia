@@ -77,6 +77,20 @@ text-shadow:0 0 12px #ffd87999;
 #revealCardButton{
 margin-top:14px;
 }
+  .realm .cardbox{
+position:absolute;
+z-index:10;
+top:6px;
+left:6px;
+right:6px;
+width:auto;
+max-width:none;
+margin:0;
+padding:8px;
+max-height:calc(100% - 12px);
+overflow:auto;
+background:#211e32ee;
+  }
 .cardbox.revealed #revealCardButton{
 display:none;
 }
@@ -115,19 +129,7 @@ display:none;
 <h2>🎲 ГРАЄМО РАЗОМ</h2>
 <div class="dice" id="dice">🎲 🎲</div>
 <div id="turnText">Підключення...</div>
-  <div class="panel">
-<h2>🏆 ПЕРЕМОГИ</h2>
-<div class="players">
-<div class="player">
-<strong>💙 ВОВ</strong>
-<div class="position" id="vovWins">0</div>
-</div>
-<div class="player">
-<strong>❤️ АРІ</strong>
-<div class="position" id="ariWins">0</div>
-</div>
-</div>
-  </div>
+  
 <button id="rollButton" disabled>🎲 КИНУТИ КУБИКИ</button>
 <div class="status" id="status">Завантаження гри...</div>
 <div class="players">
@@ -143,6 +145,20 @@ display:none;
 <div class="cardtext" id="cardText"></div>
 <button id="revealCardButton" type="button">🃏 ВІДКРИТИ КАРТУ</button>
 </section>
+
+  <div class="panel">
+<h2>🏆 ПЕРЕМОГИ</h2>
+<div class="players">
+<div class="player">
+<strong>💙 ВОВ</strong>
+<div class="position" id="vovWins">0</div>
+</div>
+<div class="player">
+<strong>❤️ АРІ</strong>
+<div class="position" id="ariWins">0</div>
+</div>
+</div>
+  </div>
 
   <div class="modal" id="modal">
   <div class="modalinner">
@@ -161,6 +177,7 @@ const VOV_ID='5b04b7a6-0c46-4189-9cee-3f56f58663ad';
 const ARI_ID='33769a72-7aed-4eaf-991a-f8e6abc73f56';
 const SPACE_ID=window.COUPLE_SPACE_ID;
 const $=id=>document.getElementById(id);
+  const cardHome=$('cardBox').parentElement;
 const names={Vov:'ВОВ 💙',Ari:'АРІ ❤️'};
 const other=p=>p==='Vov'?'Ari':'Vov';
 
@@ -360,7 +377,11 @@ document.querySelectorAll('.token').forEach(t=>t.remove());
 put('Vov',state.players.Vov);
 put('Ari',state.players.Ari);
 if(state.pending)renderPending();else closeModal();
-  if(state.pending){
+if(state.pending){
+const cardRealm=document.querySelector('[data-realm="'+state.pending.card.realm+'"]');
+if(cardRealm && $('cardBox').parentElement!==cardRealm){
+cardRealm.appendChild($('cardBox'));
+}
 $('cardBox').classList.add('show');
 $('cardBox').classList.toggle('revealed',state.pending.stage!=='closed');
 $('cardTitle').textContent=state.pending.card.name+' · '+({
@@ -374,17 +395,15 @@ $('cardText').textContent=state.pending.stage==='closed'
 :state.pending.card.description;
 $('revealCardButton').style.display=state.pending.stage==='closed'?'block':'none';
 $('revealCardButton').disabled=state.pending.player!==myName||busy;
-}else if(state.lastCard){
-$('cardBox').classList.add('show','revealed');
-$('cardTitle').textContent=state.lastCard.name;
-$('cardText').textContent=state.lastCard.description;
-$('revealCardButton').style.display='none';
 }else{
+if($('cardBox').parentElement!==cardHome){
+cardHome.appendChild($('cardBox'));
+}
 $('cardBox').classList.remove('show','revealed');
 $('cardText').textContent='';
 $('cardTitle').textContent='';
 $('revealCardButton').style.display='none';
-  }
+}
 }
 
 async function save(){
