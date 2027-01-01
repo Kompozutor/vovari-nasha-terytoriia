@@ -3,7 +3,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171525">
 <title>ВОВАРІ — Знайди пару</title>
 
@@ -15,7 +15,7 @@
 
 body{
   margin:0;
-  padding:14px;
+  padding:5px 9px 12px;
   min-height:100vh;
   background:radial-gradient(ellipse at top,#26345f,#171525 65%,#0b0b13);
   color:#fff;
@@ -24,27 +24,28 @@ body{
 }
 
 main{
+  width:100%;
   max-width:520px;
-  margin:auto;
+  margin:0 auto;
 }
 
-h1{margin:12px 0 4px}
-h2{font-size:19px;margin:5px 0 18px}
+h1{font-size:23px;margin:4px 0 1px}
+h2{font-size:16px;margin:0 0 5px}
 
 .panel{
   background:#25213a;
-  padding:16px;
+  padding:9px;
   border:1px solid #494166;
-  border-radius:18px;
-  margin:14px 0;
-  box-shadow:0 8px 25px #0005;
+  border-radius:16px;
+  margin:6px 0;
+  box-shadow:0 5px 18px #0005;
 }
 
 input,button{
-  padding:13px;
+  padding:12px;
   border:0;
   border-radius:10px;
-  margin:5px;
+  margin:4px;
   font-size:16px;
 }
 
@@ -57,37 +58,45 @@ input{
 button{
   cursor:pointer;
   font-weight:bold;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 
-.loginButton{
-  background:#a34c83;
-  color:#fff;
-}
-
+.loginButton{background:#a34c83;color:#fff}
 .hidden{display:none!important}
 
 #message{
-  min-height:42px;
-  line-height:1.4;
+  min-height:24px;
+  line-height:1.3;
+  margin:5px 0;
+  font-size:14px;
 }
 
 #turn{
-  font-size:18px;
+  font-size:16px;
   font-weight:bold;
+  margin:5px 0;
+}
+
+#welcome{
+  margin:2px 0 5px;
+  font-size:13px;
+  color:#d7d0ed;
 }
 
 .players{
   display:grid;
   grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin:14px 0;
+  gap:8px;
+  margin:5px 0;
 }
 
 .player{
-  padding:12px 5px;
-  border-radius:13px;
+  padding:7px 5px;
+  border-radius:12px;
   font-weight:bold;
   background:#302c45;
+  font-size:15px;
 }
 
 .player.vov{
@@ -100,70 +109,47 @@ button{
   color:#ff9bb1;
 }
 
-.player.active{
-  box-shadow:0 0 14px currentColor;
-}
-
-/* ІГРОВЕ ПОЛЕ */
+.player.active{box-shadow:0 0 12px currentColor}
 
 #board{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:9px;
-  margin:18px auto;
+  gap:7px;
+  margin:8px auto 7px;
+  width:100%;
 }
-
-/* КАРТКИ */
 
 .card{
   width:100%;
   aspect-ratio:1;
+  min-width:0;
   margin:0;
   padding:0;
-
   display:flex;
   align-items:center;
   justify-content:center;
-
   background:linear-gradient(145deg,#211d35,#151323);
   border:2px solid #51466f;
-  border-radius:13px;
-
+  border-radius:12px;
   box-shadow:0 4px 8px #0008;
   transition:transform .2s,background .2s,border-color .2s;
-
-  -webkit-tap-highlight-color:transparent;
 }
 
-.card:active{
-  transform:scale(.94);
-}
-
-/* ЕМОДЗІ */
+.card:active{transform:scale(.94)}
 
 .card-icon{
   display:block;
-  font-family:
-    "Noto Color Emoji",
-    "Apple Color Emoji",
-    "Segoe UI Emoji",
-    sans-serif;
-
-  font-size:clamp(42px,12vw,60px);
+  font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;
+  font-size:clamp(39px,11vw,58px);
   line-height:1.15;
   font-weight:normal;
-  font-style:normal;
   text-shadow:none;
   filter:none;
 }
 
-/* ЗАКРИТІ КАРТКИ */
-
 .card:not(.open):not(.matched) .card-icon{
-  font-size:clamp(32px,9vw,44px);
+  font-size:clamp(30px,8vw,42px);
 }
-
-/* ВІДКРИТІ КАРТКИ */
 
 .card.open{
   background:#29243d;
@@ -172,8 +158,6 @@ button{
   animation:reveal .25s ease;
 }
 
-/* ЗНАЙДЕНІ ПАРИ */
-
 .card.matched{
   background:#29243d;
   border:2px solid #55d48b;
@@ -181,10 +165,7 @@ button{
   animation:reveal .25s ease;
 }
 
-.card:disabled{
-  opacity:1;
-  cursor:default;
-}
+.card:disabled{opacity:1;cursor:default}
 
 @keyframes reveal{
   from{transform:scale(.82)}
@@ -193,49 +174,49 @@ button{
 
 @keyframes winnerGlow{
   0%,100%{transform:scale(1)}
-  50%{
-    transform:scale(1.06);
-    filter:brightness(1.5);
-  }
+  50%{transform:scale(1.06);filter:brightness(1.5)}
 }
 
-.winnerGlow{
-  animation:winnerGlow .65s ease 2;
+.winnerGlow{animation:winnerGlow .65s ease 2}
+
+#result{
+  font-weight:bold;
+  min-height:22px;
+  margin:4px 0;
+  font-size:15px;
 }
 
-/* СТАТИСТИКА */
-
-.statsTitle{
-  margin:8px 0 12px;
-  font-size:17px;
+#restart{
+  background:#a34c83;
+  color:white;
+  width:90%;
+  padding:11px;
+  margin:5px auto;
 }
+
+#logout{
+  background:#39334e;
+  color:white;
+  padding:9px 18px;
+  margin:3px;
+}
+
+.statsTitle{margin:3px 0 7px;font-size:15px}
+.statsPanel{margin-top:9px;padding:8px}
 
 table{
   width:100%;
   border-collapse:separate;
-  border-spacing:5px;
+  border-spacing:4px;
   table-layout:fixed;
 }
 
-th,td{
-  padding:11px 5px;
-  border-radius:9px;
-}
+th,td{padding:9px 4px;border-radius:8px}
 
-th{
-  background:#39334e;
-  color:#fff;
-  font-size:14px;
-}
+th{background:#39334e;color:#fff;font-size:13px}
 
-td{
-  font-weight:bold;
-  font-size:16px;
-}
-
-td.name{
-  background:#302c45;
-}
+td{font-weight:bold;font-size:15px}
+td.name{background:#302c45}
 
 td.vovCell{
   background:#183f70;
@@ -249,25 +230,15 @@ td.ariCell{
   border:1px solid #f04470;
 }
 
-.small{
-  font-size:12px;
-  color:#c5bfd8;
-}
+.small{font-size:11px;color:#c5bfd8;margin:5px 0 1px}
 
-#result{
-  font-weight:bold;
-  min-height:25px;
-}
-
-#restart{
-  background:#a34c83;
-  color:white;
-  width:90%;
-}
-
-#logout{
-  background:#39334e;
-  color:white;
+@media(max-width:380px){
+  body{padding:4px 6px 10px}
+  #board{gap:5px;margin:6px auto}
+  .card{border-radius:10px}
+  .card-icon{font-size:clamp(35px,10vw,48px)}
+  .player{padding:6px 3px}
+  .panel{padding:7px}
 }
 </style>
 </head>
@@ -279,50 +250,32 @@ td.ariCell{
 <h2>ЗНАЙДИ ПАРУ</h2>
 
 <section id="login" class="panel">
-
   <h3>Увійдіть у свій акаунт</h3>
 
   <form id="loginForm">
-    <input id="email" type="email"
-      placeholder="Електронна пошта" required>
-
-    <input id="password" type="password"
-      placeholder="Пароль" required>
-
-    <button class="loginButton" type="submit">
-      Увійти
-    </button>
+    <input id="email" type="email" placeholder="Електронна пошта" required>
+    <input id="password" type="password" placeholder="Пароль" required>
+    <button class="loginButton" type="submit">Увійти</button>
   </form>
 
   <p id="loginMessage"></p>
 
-  <button type="button" id="forgotPassword">
-    Забули пароль?
-  </button>
+  <button type="button" id="forgotPassword">Забули пароль?</button>
 
   <div id="recovery" class="hidden">
     <h3>Встановити новий пароль</h3>
-
     <form id="recoveryForm">
-      <input id="newPassword" type="password"
-        placeholder="Новий пароль" minlength="6" required>
-
-      <button class="loginButton" type="submit">
-        Зберегти новий пароль
-      </button>
+      <input id="newPassword" type="password" placeholder="Новий пароль" minlength="6" required>
+      <button class="loginButton" type="submit">Зберегти новий пароль</button>
     </form>
-
     <p id="recoveryMessage"></p>
   </div>
-
 </section>
 
 <section id="game" class="panel hidden">
-
   <p id="welcome"></p>
 
   <div class="players">
-
     <div id="vovPlayer" class="player vov">
       💙 ВОВ
       <div id="vovScore">0</div>
@@ -332,7 +285,6 @@ td.ariCell{
       ❤️ АРІ
       <div id="ariScore">0</div>
     </div>
-
   </div>
 
   <p id="turn">Хід: Вов</p>
@@ -346,8 +298,7 @@ td.ariCell{
   <br>
   <button id="logout">Вийти</button>
 
-  <div class="panel">
-
+  <div class="panel statsPanel">
     <h3 class="statsTitle">🏆 ЗАГАЛЬНИЙ РАХУНОК</h3>
 
     <table>
@@ -358,14 +309,12 @@ td.ariCell{
           <th>Нічия</th>
         </tr>
       </thead>
-
       <tbody>
         <tr>
           <td class="name">💙 Вов</td>
           <td class="vovCell" id="vovWins">0</td>
           <td class="vovCell" id="vovDraws">0</td>
         </tr>
-
         <tr>
           <td class="name">❤️ Арі</td>
           <td class="ariCell" id="ariWins">0</td>
@@ -374,60 +323,48 @@ td.ariCell{
       </tbody>
     </table>
 
-    <p class="small">
-      Статистика зберігається між партіями.
-    </p>
-
+    <p class="small">Статистика зберігається між партіями.</p>
   </div>
-
 </section>
 </main>
 
 <script>
-(async () => {
+(async()=>{
 "use strict";
 
-const client = window.supabase.createClient(
+const client=window.supabase.createClient(
   window.SUPABASE_URL,
   window.SUPABASE_PUBLISHABLE_KEY
 );
 
-const VOV_ID = "5b04b7a6-0c46-4189-9cee-3f56f58663ad";
-const ARI_ID = "33769a72-7aed-4eaf-991a-f8e6abc73f56";
-const ROOM = "VOVARI-LOVE-2025";
-const VERSION = 2;
+const VOV_ID="5b04b7a6-0c46-4189-9cee-3f56f58663ad";
+const ARI_ID="33769a72-7aed-4eaf-991a-f8e6abc73f56";
+const ROOM="VOVARI-LOVE-2025";
+const VERSION=2;
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-/* 8 ПАР */
-
-const symbols = [
-  "🏡",
-  "🐕",
-  "🐈",
-  "💍",
-  "💐",
-  "👰‍♀️🤵‍♂️",
-  "🎁",
-  "💦"
+const symbols=[
+  "🏡","🐕","🐈","💍",
+  "💐","🫦","🎁","💦"
 ];
 
-let player = "";
-let state = null;
-let busy = false;
-let mismatchTimer = null;
+let player="";
+let state=null;
+let busy=false;
+let mismatchTimer=null;
 
 function emptyTotals(){
-  return {
+  return{
     Вов:{wins:0,draws:0},
     Арі:{wins:0,draws:0}
   };
 }
 
 function normalizeTotals(t){
-  if(!t) return emptyTotals();
+  if(!t)return emptyTotals();
 
-  return {
+  return{
     Вов:{
       wins:Number(t.Вов?.wins)||0,
       draws:Number(t.Вов?.draws)||0
@@ -447,7 +384,7 @@ function newGame(totals){
     [cards[i],cards[j]]=[cards[j],cards[i]];
   }
 
-  return {
+  return{
     version:VERSION,
     gameId:crypto.randomUUID(),
     cards,
@@ -463,7 +400,7 @@ function newGame(totals){
 }
 
 function normalizeState(data){
-  if(!data || data.version!==VERSION){
+  if(!data||data.version!==VERSION){
     return newGame(data?.totals);
   }
 
@@ -482,7 +419,6 @@ function showMessage(message){
 
 function renderStats(){
   const t=normalizeTotals(state.totals);
-
   $("vovWins").textContent=t.Вов.wins;
   $("vovDraws").textContent=t.Вов.draws;
   $("ariWins").textContent=t.Арі.wins;
@@ -490,7 +426,7 @@ function renderStats(){
 }
 
 function render(){
-  if(!state) return;
+  if(!state)return;
 
   $("turn").textContent=state.result
     ?"Партію завершено"
@@ -500,11 +436,11 @@ function render(){
   $("ariScore").textContent=state.scores.Арі;
 
   $("vovPlayer").classList.toggle(
-    "active",!state.result && state.turn==="Вов"
+    "active",!state.result&&state.turn==="Вов"
   );
 
   $("ariPlayer").classList.toggle(
-    "active",!state.result && state.turn==="Арі"
+    "active",!state.result&&state.turn==="Арі"
   );
 
   showMessage(state.message);
@@ -525,7 +461,6 @@ function render(){
   board.innerHTML="";
 
   state.cards.forEach((symbol,index)=>{
-
     const card=document.createElement("button");
     card.type="button";
     card.className="card";
@@ -540,21 +475,17 @@ function render(){
 
     card.appendChild(emoji);
 
-    if(isMatched){
-      card.classList.add("matched");
-    }else if(isOpen){
-      card.classList.add("open");
-    }
+    if(isMatched)card.classList.add("matched");
+    else if(isOpen)card.classList.add("open");
 
     card.disabled=
-      visible ||
-      busy ||
-      !!state.result ||
-      player!==state.turn ||
+      visible||
+      busy||
+      !!state.result||
+      player!==state.turn||
       state.opened.length>=2;
 
     card.addEventListener("click",()=>flip(index));
-
     board.appendChild(card);
   });
 
@@ -584,6 +515,246 @@ async function load(){
     .select("game_state")
     .eq("room_code",ROOM)
     .maybeSingle();
+
+  if(error){
+    showMessage("Помилка завантаження: "+error.message);
+    return;
+  }
+
+  if(data?.game_state){
+    state=normalizeState(data.game_state);
+  }else{
+    state=newGame();
+    await save();
+  }
+
+  render();
+
+  if(state.version!==data?.game_state?.version){
+    await save();
+  }
+}
+
+function finishGame(){
+  if(state.resultRecorded)return;
+
+  const v=state.scores.Вов;
+  const a=state.scores.Арі;
+
+  if(v>a){
+    state.result="Переміг Вов!";
+    state.totals.Вов.wins++;
+  }else if(a>v){
+    state.result="Перемогла Арі!";
+    state.totals.Арі.wins++;
+  }else{
+    state.result="Нічия!";
+    state.totals.Вов.draws++;
+    state.totals.Арі.draws++;
+  }
+
+  state.resultRecorded=true;
+  state.message="Партію завершено! Чудова гра! 💙❤️";
+}
+
+async function flip(index){
+  if(
+    busy||
+    !state||
+    state.result||
+    player!==state.turn||
+    state.opened.length>=2||
+    state.opened.includes(index)||
+    state.matched.includes(index)
+  )return;
+
+  state.opened.push(index);
+
+  if(state.opened.length===1){
+    state.message="Обирай другу картку!";
+    render();
+    await save();
+    return;
+  }
+
+  busy=true;
+  render();
+
+  const [a,b]=state.opened;
+
+  if(state.cards[a]===state.cards[b]){
+    state.matched.push(a,b);
+    state.opened=[];
+    state.scores[player]++;
+
+    if(state.matched.length===state.cards.length){
+      finishGame();
+    }else{
+      state.message="Є пара! Молодець, "+player+"! 🎉";
+    }
+
+    busy=false;
+    render();
+    await save();
+
+  }else{
+    state.message="Не збіглися! Передаємо хід.";
+    render();
+    await save();
+
+    mismatchTimer=setTimeout(async()=>{
+      if(!state)return;
+
+      state.opened=[];
+      state.turn=player==="Вов"?"Арі":"Вов";
+      state.message="Тепер хід: "+state.turn;
+
+      busy=false;
+      render();
+
+      await save();
+      mismatchTimer=null;
+    },1200);
+  }
+}
+
+async function enterGame(){
+  const {data:{session}}=await client.auth.getSession();
+
+  if(!session){
+    $("login").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    return;
+  }
+
+  if(session.user.id===VOV_ID){
+    player="Вов";
+  }else if(session.user.id===ARI_ID){
+    player="Арі";
+  }else{
+    await client.auth.signOut();
+    $("loginMessage").textContent="Цей акаунт не має доступу.";
+    return;
+  }
+
+  $("login").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("welcome").textContent="Вітаємо, "+player+"! 💙❤️";
+
+  await load();
+}
+
+$("loginForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  $("loginMessage").textContent="Входимо…";
+
+  const {error}=await client.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+  });
+
+  if(error){
+    $("loginMessage").textContent="Помилка входу: "+error.message;
+    return;
+  }
+
+  $("loginMessage").textContent="";
+  await enterGame();
+});
+
+$("forgotPassword").onclick=async()=>{
+  const email=$("email").value.trim();
+
+  if(!email){
+    $("loginMessage").textContent="Спочатку введіть свою електронну пошту.";
+    return;
+  }
+
+  const {error}=await client.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://kompozutor.github.io/vovari-nasha-terytoriia/game.html"
+  });
+
+  $("loginMessage").textContent=error
+    ?"Помилка: "+error.message
+    :"Лист для відновлення пароля надіслано! ❤️";
+};
+
+$("recoveryForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const {error}=await client.auth.updateUser({
+    password:$("newPassword").value
+  });
+
+  $("recoveryMessage").textContent=error
+    ?error.message
+    :"Новий пароль успішно збережено! ❤️";
+
+  if(!error)$("recoveryForm").reset();
+});
+
+$("restart").onclick=async()=>{
+  if(!player||!state||busy)return;
+
+  if(mismatchTimer){
+    clearTimeout(mismatchTimer);
+    mismatchTimer=null;
+  }
+
+  const totals=normalizeTotals(state.totals);
+  state=newGame(totals);
+
+  render();
+  await save();
+};
+
+$("logout").onclick=async()=>{
+  if(mismatchTimer){
+    clearTimeout(mismatchTimer);
+    mismatchTimer=null;
+  }
+
+  await client.auth.signOut();
+
+  player="";
+  state=null;
+  busy=false;
+
+  $("game").classList.add("hidden");
+  $("login").classList.remove("hidden");
+};
+
+client
+  .channel("vovari-shared-game")
+  .on("postgres_changes",{
+    event:"*",
+    schema:"public",
+    table:"memory_game_rooms",
+    filter:"room_code=eq."+ROOM
+  },async()=>{
+    if(!busy&&player){
+      await load();
+    }
+  })
+  .subscribe();
+
+client.auth.onAuthStateChange(event=>{
+  if(event==="PASSWORD_RECOVERY"){
+    $("login").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    $("loginForm").classList.add("hidden");
+    $("recovery").classList.remove("hidden");
+    $("loginMessage").textContent="Введіть новий пароль";
+  }
+});
+
+await enterGame();
+
+})();
+</script>
+</body>
+</html>
+aybeSingle();
 
   if(error){
     showMessage("Помилка завантаження: "+error.message);
