@@ -90,10 +90,19 @@ button{
 
 <div class="stats">
  <h2>🏆 НАША СТАТИСТИКА</h2>
- <div class="stat blue"><span>Перемоги Вова</span><b id="vovWins">0</b></div>
- <div class="stat red"><span>Перемоги Арі</span><b id="ariWins">0</b></div>
- <div class="stat purple"><span>Нічиї</span><b id="draws">0</b></div>
-</div>
+ <div class="statTable">
+  <div></div>
+  <div>Перемога</div>
+  <div>Нічия</div>
+
+  <div class="blue">Вов</div>
+  <div class="blue" id="vovWins">0</div>
+  <div class="blue" id="vovDraws">0</div>
+
+  <div class="red">Арі</div>
+  <div class="red" id="ariWins">0</div>
+  <div class="red" id="ariDraws">0</div>
+ </div>
 </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
