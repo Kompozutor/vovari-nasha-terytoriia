@@ -25,12 +25,22 @@ h1 span{color:#ff5368}
   text-shadow:0 2px 5px #000;
 }
 .days{
+  display:block;
+  width:100%;
+  padding:12px 8px;
   font-size:clamp(42px,12vw,66px);
   font-weight:900;
   line-height:1.15;
-  color:#fff;
-  background:none;
+  color:#fff !important;
   -webkit-text-fill-color:#fff;
+  background:linear-gradient(
+    to bottom,
+    #1769d2 0%,
+    #1769d2 50%,
+    #d9273f 50%,
+    #d9273f 100%
+  );
+  border-radius:14px;
   text-shadow:0 3px 8px #000;
 }
 .panel{padding:22px;margin:18px 0}
