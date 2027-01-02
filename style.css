@@ -176,26 +176,31 @@ h1{
   color:#ffd700 !important;
 }
 
-/* Блакитний верхній текст */
+/* ЖОВТИЙ ЗАГОЛОВОК */
 header .eyebrow,
 header h1,
 header h1 span,
 header .sub {
-  color: #258cff !important;
+  color: #ffd700 !important;
+  -webkit-text-fill-color: #ffd700 !important;
   text-shadow: 0 3px 9px #000 !important;
 }
 
-/* Жовтий текст нашого простору */
+/* ЖОВТИЙ ТЕКСТ НАШОГО ПРОСТОРУ */
 .panel h2,
 .panel p {
   color: #ffd700 !important;
+  -webkit-text-fill-color: #ffd700 !important;
   text-shadow: 0 3px 9px #000 !important;
 }
 
-header .eyebrow,
-header h1,
-header h1 span,
-header .sub {
+/* КОЛЬОРИ ПІДПИСІВ ЛІЧИЛЬНИКА */
+.counter .small:first-child {
+  color: #258cff !important;
+  -webkit-text-fill-color: #258cff !important;
+}
+
+.counter .small:last-child {
   color: #ffd700 !important;
-  text-shadow: 0 3px 9px #000 !important;
+  -webkit-text-fill-color: #ffd700 !important;
 }
