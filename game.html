@@ -221,18 +221,23 @@ async function rpc(type,extra={}){
 }
 
 async function flipCard(index){
-  if(busy||!gameState||gameState.status!=="playing")return;
-  if(gameState.currentTurn!==currentUser)return;
+async function flipCard(index){
+  if(busy||!gameState||gameState.finished)return;
+  if(gameState.turn!==currentUser)return;
+  if(gameState.mismatchAt)return;
 
   busy=true;
   try{
     await rpc("flip",{index});
+
     if(gameState.mismatchAt){
       clearTimeout(resolveTimer);
       resolveTimer=setTimeout(async()=>{
         try{
           await rpc("resolve_mismatch");
-        }catch(e){console.error(e);}
+        }catch(e){
+          console.error(e);
+        }
       },1500);
     }
   }catch(e){
