@@ -192,18 +192,20 @@ document.getElementById("ariPlayer").classList.toggle("active",gameState.turn===
 
   const status=document.getElementById("status");
 
-  if(gameState.status==="finished"){
+  if(gameState.finished){
     status.textContent="Гру завершено!";
-    const result=gameState.result;
-    document.getElementById("result").textContent=
-      result==="vov"?"🏆 ПЕРЕМОГА ВОВА! 💙":
-      result==="ari"?"🏆 ПЕРЕМОГА АРІ! ❤️":
-      "💙 ВОВАРІ! ❤️ НІЧИЯ!";
-  }else{
-    document.getElementById("result").textContent="";
-    status.textContent=
-      gameState.currentTurn==="vov"?"💙 Хід Вова":"❤️ Хід Арі";
-  }
+    const vovScore=gameState.scores?.vov||0;
+const ariScore=gameState.scores?.ari||0;
+
+document.getElementById("result").textContent=
+  vovScore>ariScore?"🏆 ПЕРЕМОГА ВОВА! 💙":
+  ariScore>vovScore?"🏆 ПЕРЕМОГА АРІ! ❤️":
+  "💙 ВОВАРІ! ❤️ НІЧИЯ!";
+}else{
+  document.getElementById("result").textContent="";
+  status.textContent=
+    gameState.turn==="vov"?"💙 Хід Вова":"❤️ Хід Арі";
+}
 }
 
 async function rpc(type,extra={}){
