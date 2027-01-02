@@ -175,3 +175,19 @@ h1{
 .counter .small:last-child{
   color:#ffd700 !important;
 }
+
+/* Блакитний верхній текст */
+header .eyebrow,
+header h1,
+header h1 span,
+header .sub {
+  color: #258cff !important;
+  text-shadow: 0 3px 9px #000 !important;
+}
+
+/* Жовтий текст нашого простору */
+.panel h2,
+.panel p {
+  color: #ffd700 !important;
+  text-shadow: 0 3px 9px #000 !important;
+}
