@@ -174,7 +174,7 @@ function render(){
     el.className="card";
     if(card.open)el.classList.add("open");
     if(card.matched)el.classList.add("matched");
-    el.textContent=(card.open||card.matched)?card.symbol:"❔";
+    el.textContent=(card.open||card.matched)?card.emoji:"❔";
     el.onclick=()=>flipCard(index);
     board.appendChild(el);
   });
