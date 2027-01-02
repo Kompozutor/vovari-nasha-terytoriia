@@ -297,7 +297,9 @@ async function loadGame(){
 }
 
 document.getElementById("newGame").onclick=()=>{
-  alert("Кнопка працює!");
+  alert("Гравець: "+currentUser+
+        "\nСтан: "+(gameState?.status||"немає")+
+        "\nКарток: "+(gameState?.cards?.length||0));
   newGame();
 };
 document.getElementById("back").onclick=()=>{
