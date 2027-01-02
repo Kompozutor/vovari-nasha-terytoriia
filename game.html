@@ -281,7 +281,7 @@ async function loadGame(){
   }else{
     await rpc("init",{cards:makeCards()});
     if(!gameState?.cards?.length){
-      throw new Error("Гру не вдалося ініціалізувати: картки не створені.");
+      throw new Error("Відповідь Supabase: "+JSON.stringify(gameState));
     }
   }
   channel=supabaseClient
