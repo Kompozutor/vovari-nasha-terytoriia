@@ -1177,6 +1177,8 @@ function restartGame(){
   showModes();
  }
 }
+
+function celebrate(){
  const end=Date.now()+5000;
  const timer=setInterval(()=>{
   for(let i=0;i<7;i++){
@@ -1191,10 +1193,12 @@ function restartGame(){
   if(Date.now()>end)clearInterval(timer);
  },250);
 }
+
 function updateWins(){
  $("vovWins").textContent=vovWins;
  $("ariWins").textContent=ariWins;
 }
+
 updateWins();
 </script>
 </body>
