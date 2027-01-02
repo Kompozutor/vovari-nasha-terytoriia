@@ -412,13 +412,43 @@ $('revealCardButton').style.display='none';
 }
 
 async function save(){
-let now=new Date().toISOString();
-let{error}=await client.from('adventure_game_rooms').upsert({
-space_id:SPACE_ID,game_state:state,updated_by:user.id,updated_at:now
-},{onConflict:'space_id'});
-if(error)throw error;
-lastUpdated=now;
-show();
+  let now=new Date().toISOString();
+  let result;
+
+  if(!lastUpdated){
+    result=await client
+      .from('adventure_game_rooms')
+      .insert({
+        space_id:SPACE_ID,
+        game_state:state,
+        updated_by:user.id,
+        updated_at:now
+      })
+      .select('updated_at')
+      .single();
+  }else{
+    result=await client
+      .from('adventure_game_rooms')
+      .update({
+        game_state:state,
+        updated_by:user.id,
+        updated_at:now
+      })
+      .eq('space_id',SPACE_ID)
+      .eq('updated_at',lastUpdated)
+      .select('updated_at')
+      .maybeSingle();
+  }
+
+  if(result.error)throw result.error;
+
+  if(!result.data){
+    await load();
+    throw new Error('Гру вже змінили на іншому пристрої. Стан оновлено.');
+  }
+
+  lastUpdated=result.data.updated_at;
+  show();
 }
 
 async function load(){
@@ -429,15 +459,31 @@ else{state=norm(data.game_state);lastUpdated=data.updated_at;show();}
 }
 
 async function sync(){
-if(busy)return;
-try{
-let{data,error}=await client.from('adventure_game_rooms').select('game_state,updated_at').eq('space_id',SPACE_ID).maybeSingle();
-if(!error&&data&&data.updated_at!==lastUpdated){
-state=norm(data.game_state);
-lastUpdated=data.updated_at;
-show();
-}
-}catch(e){console.error(e);}
+  if(busy)return;
+
+  const checkedVersion=lastUpdated;
+
+  try{
+    let{data,error}=await client
+      .from('adventure_game_rooms')
+      .select('game_state,updated_at')
+      .eq('space_id',SPACE_ID)
+      .maybeSingle();
+
+    if(error)throw error;
+
+    // Не застосовуємо стару відповідь,
+    // якщо під час запиту вже відбувся новий хід.
+    if(busy||lastUpdated!==checkedVersion)return;
+
+    if(data&&data.updated_at!==lastUpdated){
+      state=norm(data.game_state);
+      lastUpdated=data.updated_at;
+      show();
+    }
+  }catch(e){
+    console.error('Помилка синхронізації:',e);
+  }
 }
 
 function fx(realm,emoji){
@@ -913,7 +959,15 @@ else if(u.id===ARI_ID)myName='Ari';
 else throw Error('Цей обліковий запис не має доступу до гри.');
 await load();
 show();
-setInterval(sync,2500);
+setInterval(sync,1500);
+
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)sync();
+});
+
+window.addEventListener('online',()=>{
+  sync();
+});
 }catch(e){
 $('status').textContent='Помилка: '+e.message;
 $('turnText').textContent='Перевір підключення.';
