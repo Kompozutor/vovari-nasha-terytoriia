@@ -275,14 +275,12 @@ async function loadGame(){
 
   if(selectError)throw selectError;
 
-  if(data?.game_state?.status){
+  if(data?.game_state?.cards?.length){
     gameState=data.game_state;
     render();
   }else{
-    await rpc("init",{cards:makeCards()});
-    if(!gameState?.cards?.length){
-      throw new Error("Відповідь Supabase: "+JSON.stringify(gameState));
-    }
+    await rpc("init");
+    await rpc("new_game",{cards:makeCards()});
   }
   channel=supabaseClient
     .channel("vovari-memory-room")
