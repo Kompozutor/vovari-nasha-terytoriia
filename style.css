@@ -107,3 +107,63 @@ body {
   background-repeat: no-repeat !important;
   background-attachment: fixed !important;
 }
+
+/* Читабельність головної сторінки ВОВАРІ */
+
+.eyebrow{
+  color:#8edaff;
+  font-size:15px;
+  font-weight:900;
+  text-shadow:0 2px 7px #000;
+}
+
+h1{
+  color:#fff;
+  text-shadow:0 4px 12px #000, 0 0 18px #000;
+}
+
+.sub{
+  color:#fff;
+  font-size:20px;
+  font-weight:600;
+  text-shadow:0 3px 8px #000;
+}
+
+/* Лічильник */
+.counter{
+  background:transparent !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+  border:2px solid #fff;
+  box-shadow:0 3px 12px #000;
+  padding:30px 16px;
+}
+
+.counter .small{
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-shadow:0 2px 7px #000;
+}
+
+#days.days{
+  font-size:clamp(68px,17vw,90px) !important;
+  font-weight:900;
+  line-height:1.2;
+  text-shadow:0 3px 8px #000;
+}
+
+/* Наш простір */
+.panel h2{
+  color:#fff;
+  font-size:30px;
+  text-shadow:0 3px 8px #000;
+}
+
+.panel p{
+  color:#fff;
+  font-size:19px;
+  font-weight:600;
+  text-shadow:0 2px 7px #000;
+}
