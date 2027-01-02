@@ -223,7 +223,6 @@ async function rpc(type,extra={}){
 }
 
 async function flipCard(index){
-async function flipCard(index){
   if(busy||!gameState||gameState.finished)return;
   if(gameState.turn!==currentUser)return;
   if(gameState.mismatchAt)return;
