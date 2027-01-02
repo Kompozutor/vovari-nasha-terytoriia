@@ -296,7 +296,10 @@ async function loadGame(){
     .subscribe();
 }
 
-document.getElementById("newGame").onclick=newGame;
+document.getElementById("newGame").onclick=()=>{
+  alert("Кнопка працює!");
+  newGame();
+};
 document.getElementById("back").onclick=()=>{
   window.location.href="index.html";
 };
