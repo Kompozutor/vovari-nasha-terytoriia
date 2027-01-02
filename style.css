@@ -142,18 +142,13 @@ h1{
 }
 
 #days.days{
+  display:inline-block !important;
   font-size:clamp(68px,17vw,90px) !important;
   font-weight:900;
   line-height:1.2;
-  background:linear-gradient(
-    to bottom,
-    #258cff 0%,
-    #258cff 50%,
-    #ffd700 50%,
-    #ffd700 100%
-  ) !important;
-  -webkit-background-clip:text !important;
+  background:linear-gradient(to bottom,#258cff 0%,#258cff 50%,#ffd700 50%,#ffd700 100%) !important;
   background-clip:text !important;
+  -webkit-background-clip:text !important;
   color:transparent !important;
   -webkit-text-fill-color:transparent !important;
   text-shadow:none !important;
