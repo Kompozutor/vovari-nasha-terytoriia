@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кулінарний двобій — Вов проти Арі</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ padding:20px 12px 35px;
+ font-family:Arial,sans-serif;
+ color:white;
+ text-align:center;
+ background:linear-gradient(135deg,#17152c,#342044,#152b45);
+}
+.shell{max-width:760px;margin:auto}
+h1{color:#ffd879;text-shadow:0 0 15px #ffcc6677}
+h2{color:#ffd879}
+.panel{
+ background:#17182beF;
+ border:1px solid #ffffff30;
+ border-radius:18px;
+ padding:18px;
+ margin:16px 0;
+ box-shadow:0 8px 25px #0005;
+}
+button{
+ border:0;
+ border-radius:12px;
+ padding:13px 16px;
+ margin:6px;
+ font-size:16px;
+ font-weight:bold;
+ color:white;
+ background:linear-gradient(135deg,#7653a5,#49366e);
+ cursor:pointer;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45}
+.primary{background:linear-gradient(135deg,#e9ad45,#b86b25);color:#21182a}
+.option{
+ display:block;
+ width:100%;
+ margin:10px 0;
+ text-align:left;
+ background:#30324c;
+ border:1px solid #ffffff25;
+}
+.option.correct{background:#176b48}
+.option.wrong{background:#8b303d}
+.blue{color:#54aaff}
+.yellow{color:#ffd34e}
+.hidden{display:none!important}
+#turn{font-size:21px;font-weight:bold;margin:15px}
+#dishTitle{font-size:25px;color:#ffd879}
+#progress{color:#bfc8e8}
+#feedback{min-height:28px;font-weight:bold;margin:12px}
+#victory{
+ font-size:26px;
+ font-weight:bold;
+ color:#ffd879;
+ animation:celebrate .7s infinite alternate;
+}
+@keyframes celebrate{
+ from{transform:scale(1);text-shadow:0 0 5px #ffd34e}
+ to{transform:scale(1.12);text-shadow:0 0 25px #ffcc33}
+}
+.confetti{
+ position:fixed;
+ top:-20px;
+ font-size:25px;
+ pointer-events:none;
+ animation:fall 4s linear forwards;
+ z-index:20;
+}
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+.category-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+.category-grid button{margin:0}
+#dishList button{width:100%;margin:5px 0}
+.wins{
+ margin-top:35px;
+ padding:15px;
+ border-radius:16px;
+ background:#17182beF;
+ border:1px solid #ffffff30;
+}
+.winrow{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ font-size:21px;
+ font-weight:bold;
+ padding:8px 3px;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<h1>🍳 КУЛІНАРНИЙ ДВОБІЙ</h1>
+<h2>Вов проти Арі</h2>
+<p>Хто краще знає секрети кухні? ❤️</p>
+
+<div class="panel" id="home">
+ <h2>Готові до кулінарної битви?</h2>
+ <button class="primary" onclick="showModes()">ПОЧАТИ ГРУ</button>
+</div>
+
+<div class="panel hidden" id="modes">
+ <h2>Як обираємо страву?</h2>
+ <button class="primary" onclick="showCategories()">🍽 Обрати страву</button>
+ <button onclick="randomDish()">🎲 Випадкова страва</button>
+</div>
+
+<div class="panel hidden" id="categories">
+ <h2>Оберіть категорію</h2>
+ <div class="category-grid" id="categoryButtons"></div>
+ <button onclick="backToModes()">⬅ Назад</button>
+</div>
+
+<div class="panel hidden" id="dishes">
+ <h2 id="categoryTitle">Оберіть страву</h2>
+ <div id="dishList"></div>
+ <button onclick="showCategories()">⬅ Категорії</button>
+</div>
+
+<div class="panel hidden" id="game">
+ <div id="dishTitle"></div>
+ <p id="progress"></p>
+ <div id="turn"></div>
+ <h2 id="question"></h2>
+ <div id="options"></div>
+ <div id="feedback"></div>
+ <button class="primary hidden" id="next" onclick="nextQuestion()">Далі ➜</button>
+</div>
+
+<div class="panel hidden" id="result">
+ <div id="victory"></div>
+ <h2 id="roundScore"></h2>
+ <p id="resultText"></p>
+ <button class="primary" onclick="showModes()">Наступна страва</button>
+</div>
+
+<div class="wins">
+ <h2><span class="blue">Пере</span><span class="yellow">мога</span></h2>
+ <div class="winrow">
+  <span class="blue">Вов <span id="vovWins">0</span></span>
+  <span class="yellow">Арі <span id="ariWins">0</span></span>
+ </div>
+</div>
+
+</div>
+
+<script>
+const dishes={
+ "Перші страви":[
+  {name:"Український борщ",steps:[
+   ["Що потрібно зробити спочатку?","Підготувати овочі та м'ясо","Додати сметану","Засипати зелень","Налити оцет",0],
+   ["Що робимо з м'ясом для бульйону?","Відварюємо у воді","Смажимо з цукром","Заморожуємо","Запікаємо в тісті",0],
+   ["Що робимо з буряком?","Тушкуємо або обсмажуємо","Кладемо цілим у тарілку","Заливаємо молоком","Заморожуємо",0],
+   ["Коли додаємо картоплю?","У киплячий бульйон","Після подачі","У холодну тарілку","Після десерту",0],
+   ["Що додаємо наприкінці?","Капусту та засмажку","Шоколад","Варення","Борошно для крему",0]
+  ]},
+  {name:"Грибний суп",steps:[
+   ["З чого починаємо?","Чистимо й нарізаємо гриби та овочі","Додаємо цукор","Готуємо тісто","Збиваємо яйця",0],
+   ["Що робимо з грибами?","Обсмажуємо або варимо","Заливаємо варенням","Запікаємо в кремі","Заморожуємо",0],
+   ["Що додаємо до каструлі?","Воду або бульйон","Сік","Каву","Мед",0],
+   ["Коли додаємо картоплю?","Після закипання бульйону","Після вимкнення плити","У готову тарілку сирою","Не додаємо ніколи",0]
+  ]},
+  {name:"Курячий суп з локшиною",steps:[
+   ["Що готуємо спочатку?","Курячий бульйон","Крем","Тісто для торта","Компот",0],
+   ["Що додаємо до бульйону?","Нарізані овочі","Шоколад","Цукрову пудру","Варення",0],
+   ["Коли додаємо локшину?","Коли овочі майже готові","До холодної води перед усім","Після подачі","Наступного дня",0],
+   ["Що робимо наприкінці?","Додаємо зелень і перевіряємо смак","Додаємо крем","Посипаємо какао","Заливаємо медом",0]
+  ]}
+ ],
+ "Другі страви":[
+  {name:"Вареники з картоплею",steps:[
+   ["З чого починаємо?","Готуємо начинку з картоплі","Варимо компот","Смажимо м'ясо","Збиваємо крем",0],
+   ["Що потрібно для тіста?","Борошно, вода, сіль","Шоколад і вершки","Картопля і цукор","Ягоди й желатин",0],
+   ["Що робимо після замішування тіста?","Розкачуємо та вирізаємо кружальця","Одразу смажимо","Заливаємо молоком","Ставимо в морозилку",0],
+   ["Що робимо з начинкою?","Кладемо на кружальця й защипуємо краї","Змішуємо з кремом","Намазуємо на хліб","Виливаємо у форму",0],
+   ["Як готуємо вареники?","Варимо в киплячій воді","Запікаємо в мікрохвильовці сухими","Заморожуємо назавжди","Смажимо без тіста",0]
+  ]},
+  {name:"Голубці",steps:[
+   ["Що готуємо спочатку?","Капустяне листя та начинку","Крем","Компот","Печиво",0],
+   ["Як підготувати капусту?","Пом'якшити листя","Заморозити цілим","Засипати цукром","Нарізати соломкою для салату",0],
+   ["Що кладемо в листя?","Начинку з рису та м'яса","Варення","Шоколад","Фрукти",0],
+   ["Що робимо далі?","Загортаємо голубці","Збиваємо міксером","Розкачуємо качалкою","Паніруємо в цукрі",0],
+   ["Як доводимо до готовності?","Тушкуємо в соусі","Заморожуємо","Заливаємо чаєм","Сушимо на сонці",0]
+  ]},
+  {name:"Картопляне пюре",steps:[
+   ["Що робимо з картоплею?","Чистимо та нарізаємо","Замочуємо в сиропі","Натираємо шоколад","Смажимо цілою",0],
+   ["Як готуємо картоплю?","Варимо до м'якості","Запікаємо в кремі","Сушимо","Маринуємо",0],
+   ["Що робимо після варіння?","Зливаємо воду","Додаємо борошно для тіста","Заливаємо соком","Заморожуємо",0],
+   ["Як перетворюємо на пюре?","Розминаємо з маслом і молоком","Збиваємо з ягодами","Нарізаємо кубиками","Смажимо у фритюрі",0]
+  ]}
+ ],
+ "Десерти":[
+  {name:"Сирники",steps:[
+   ["Що готуємо спочатку?","Сирну масу","М'ясний фарш","Овочевий бульйон","Дріжджове тісто",0],
+   ["Що додаємо до сиру?","Яйце, цукор і борошно","Оцет і перець","Кетчуп","Капусту",0],
+   ["Що робимо з масою?","Формуємо сирники","Варимо суп","Заливаємо водою","Розкачуємо в корж",0],
+   ["Як готуємо сирники?","Обсмажуємо на сковороді","Варимо в каструлі","Сушимо","Заморожуємо",0]
+  ]},
+  {name:"Шоколадний мус",steps:[
+   ["Що готуємо спочатку?","Шоколад","Картоплю","М'ясо","Капусту",0],
+   ["Що робимо з шоколадом?","Розтоплюємо","Заморожуємо цілим","Варимо у воді","Смажимо",0],
+   ["Що додаємо для ніжної текстури?","Збиті вершки","Картопляне пюре","Бульйон","Кетчуп",0],
+   ["Що робимо перед подачею?","Охолоджуємо мус","Смажимо","Варимо","Сушимо",0]
+  ]}
+ ],
+ "Випічка":[
+  {name:"Піца",steps:[
+   ["З чого починаємо?","Готуємо тісто","Варимо рис","Збиваємо крем","Чистимо картоплю",0],
+   ["Що робимо з тістом?","Розкачуємо основу","Заморожуємо","Варимо в каструлі","Натираємо на тертці",0],
+   ["Що наносимо на основу?","Томатний соус","Варення","Мед","Крем для торта",0],
+   ["Що додаємо зверху?","Сир та начинку","Цукрову пудру","Фрукти для компоту","Суп",0],
+   ["Як випікаємо піцу?","У розігрітій духовці","У холодній воді","У морозилці","На пару",0]
+  ]},
+  {name:"Млинці",steps:[
+   ["Що готуємо спочатку?","Тісто з молока, яєць і борошна","М'ясний бульйон","Крем","Начинку для голубців",0],
+   ["Що робимо з тістом?","Добре перемішуємо","Заморожуємо","Варимо","Смажимо без сковороди",0],
+   ["Як готуємо млинці?","Наливаємо тісто на розігріту сковороду","Виливаємо в каструлю","Запікаємо цілим шматком","Сушимо",0],
+   ["Коли перевертаємо млинець?","Коли низ підрум'янився","Одразу після наливання","Через годину","Після охолодження",0]
+  ]}
+ ],
+ "Салати та закуски":[
+  {name:"Олів'є",steps:[
+   ["Що готуємо спочатку?","Відварюємо картоплю, моркву та яйця","Смажимо торт","Варимо компот","Заморожуємо огірки",0],
+   ["Що робимо після охолодження?","Нарізаємо інгредієнти кубиками","Збиваємо міксером","Перетираємо в пюре","Заливаємо водою",0],
+   ["Що додаємо до салату?","Горошок та огірки","Шоколад","Борошно","Дріжджі",0],
+   ["Чим заправляємо?","Майонезом або соусом","Варенням","Какао","Медом",0]
+  ]},
+  {name:"Грецький салат",steps:[
+   ["Що робимо спочатку?","Миємо овочі","Варимо картоплю","Смажимо м'ясо","Замішуємо тісто",0],
+   ["Як нарізаємо овочі?","Великими шматочками","У пюре","Дрібно натираємо для крему","Не нарізаємо",0],
+   ["Що додаємо до овочів?","Фету та оливки","Шоколад","Локшину","Варення",0],
+   ["Чим заправляємо?","Оливковою олією","Кремом","Сиропом","Кетчупом",0]
+  ]}
+ ],
+ "Напої та інше":[
+  {name:"Домашній компот",steps:[
+   ["Що робимо спочатку?","Миємо фрукти та ягоди","Смажимо овочі","Замішуємо тісто","Чистимо м'ясо",0],
+   ["Що наливаємо в каструлю?","Воду","Олію","Молоко для крему","Оцет",0],
+   ["Коли додаємо фрукти?","У воду для компоту","Після охолодження в духовку","У суху сковороду","У морозилку",0],
+   ["Що робимо наприкінці?","Додаємо цукор за смаком і охолоджуємо","Додаємо борошно","Смажимо","Збиваємо в тісто",0]
+  ]}
+ ]
+};
+
+const categories=Object.keys(dishes);
+let currentDish=null;
+let stepIndex=0;
+let turn="Вов";
+let scores={Вов:0,Арі:0};
+let vovWins=Number(localStorage.getItem("cookingVovWins")||0);
+let ariWins=Number(localStorage.getItem("cookingAriWins")||0);
+let lastWinner=localStorage.getItem("cookingLastWinner")||"Вов";
+
+function $(id){return document.getElementById(id)}
+function hideAll(){
+ ["home","modes","categories","dishes","game","result"].forEach(id=>$(id).classList.add("hidden"));
+}
+function showModes(){
+ hideAll();$("modes").classList.remove("hidden");
+}
+function backToModes(){showModes()}
+function showCategories(){
+ hideAll();$("categories").classList.remove("hidden");
+ $("categoryButtons").innerHTML="";
+ categories.forEach(cat=>{
+  const b=document.createElement("button");
+  b.textContent=cat;
+  b.onclick=()=>showDishes(cat);
+  $("categoryButtons").appendChild(b);
+ });
+}
+function showDishes(cat){
+ hideAll();$("dishes").classList.remove("hidden");
+ $("categoryTitle").textContent=cat;
+ $("dishList").innerHTML="";
+ dishes[cat].forEach(dish=>{
+  const b=document.createElement("button");
+  b.textContent="🍽 "+dish.name;
+  b.onclick=()=>startGame(dish);
+  $("dishList").appendChild(b);
+ });
+}
+function randomDish(){
+ const all=categories.flatMap(cat=>dishes[cat]);
+ const available=all.filter(d=>d.name!==lastDishName);
+ const choice=available[Math.floor(Math.random()*available.length)];
+ startGame(choice);
+}
+let lastDishName="";
+function startGame(dish){
+ currentDish=dish;
+ lastDishName=dish.name;
+ stepIndex=0;
+ turn="Вов";
+ scores={Вов:0,Арі:0};
+ hideAll();$("game").classList.remove("hidden");
+ $("dishTitle").textContent="🍽 "+dish.name;
+ showQuestion();
+}
+function showQuestion(){
+ const step=currentDish.steps[stepIndex];
+ $("progress").textContent="Етап "+(stepIndex+1)+" із "+currentDish.steps.length;
+ $("turn").innerHTML=turn==="Вов"
+ ? '<span class="blue">Хід Вова</span>'
+ : '<span class="yellow">Хід Арі</span>';
+ $("question").textContent=step[0];
+ $("options").innerHTML="";
+ $("feedback").textContent="";
+ $("next").classList.add("hidden");
+
+ let correct=step[1];
+ let wrong=[step[2],step[3],step[4]];
+ let choices=[correct,...wrong].sort(()=>Math.random()-.5);
+
+ choices.forEach(choice=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=choice;
+  b.onclick=()=>{
+   if($("next").classList.contains("hidden")===false)return;
+   const right=choice===correct;
+   document.querySelectorAll(".option").forEach(btn=>btn.disabled=true);
+   if(right){
+    b.classList.add("correct");
+    scores[turn]++;
+    $("feedback").textContent="✅ Правильно! +1 бал";
+   }else{
+    b.classList.add("wrong");
+    $("feedback").textContent="❌ Неправильно! Хід переходить супернику.";
+    document.querySelectorAll(".option").forEach(btn=>{
+     if(btn.textContent===correct)btn.classList.add("correct");
+    });
+   }
+   turn=turn==="Вов"?"Арі":"Вов";
+   $("next").classList.remove("hidden");
+  };
+  $("options").appendChild(b);
+ });
+}
+function nextQuestion(){
+ stepIndex++;
+ if(stepIndex>=currentDish.steps.length){finishGame();return}
+ showQuestion();
+}
+function finishGame(){
+ hideAll();$("result").classList.remove("hidden");
+ $("roundScore").textContent="Вов: "+scores.Вов+" балів   |   Арі: "+scores.Арі+" балів";
+ let winner="";
+ if(scores.Вов>scores.Арі){
+  winner="Вов";vovWins++;lastWinner="Вов";
+  $("victory").innerHTML="🏆 ПЕРЕМОГА ВОВА! 🏆";
+  $("resultText").textContent="Чудова кулінарна робота! Вітаємо, Вов!";
+ }else if(scores.Арі>scores.Вов){
+  winner="Арі";ariWins++;lastWinner="Арі";
+  $("victory").innerHTML="🏆 ПЕРЕМОГА АРІ! 🏆";
+  $("resultText").textContent="Молодець, Кохана! ❤️";
+ }else{
+  $("victory").textContent="🤝 НІЧИЯ!";
+  $("resultText").textContent="Цього разу ви обоє молодці!";
+ }
+ if(winner){
+  localStorage.setItem("cookingVovWins",vovWins);
+  localStorage.setItem("cookingAriWins",ariWins);
+  localStorage.setItem("cookingLastWinner",lastWinner);
+  celebrate();
+ }
+ updateWins();
+}
+function celebrate(){
+ const end=Date.now()+5000;
+ const timer=setInterval(()=>{
+  for(let i=0;i<7;i++){
+   const el=document.createElement("div");
+   el.className="confetti";
+   el.textContent=["🎉","✨","❤️","🏆","🎊"][Math.floor(Math.random()*5)];
+   el.style.left=Math.random()*100+"vw";
+   el.style.animationDuration=(2+Math.random()*2)+"s";
+   document.body.appendChild(el);
+   setTimeout(()=>el.remove(),4500);
+  }
+  if(Date.now()>end)clearInterval(timer);
+ },250);
+}
+function updateWins(){
+ $("vovWins").textContent=vovWins;
+ $("ariWins").textContent=ariWins;
+}
+updateWins();
+</script>
+</body>
+</html>
