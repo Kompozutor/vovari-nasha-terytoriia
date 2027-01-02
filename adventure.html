@@ -77,20 +77,23 @@ text-shadow:0 0 12px #ffd87999;
 #revealCardButton{
 margin-top:14px;
 }
-  .realm .cardbox{
-position:absolute;
-z-index:10;
-top:6px;
-left:6px;
-right:6px;
-width:auto;
-max-width:none;
+#cardBox.show{
+position:fixed;
+z-index:10001;
+top:50%;
+left:50%;
+translate:-50% -50%;
+width:min(90vw,500px);
+max-width:500px;
 margin:0;
-padding:8px;
-max-height:calc(100% - 12px);
+padding:18px;
+max-height:80vh;
 overflow:auto;
-background:#211e32ee;
-  }
+background:#211e32f5;
+border:2px solid #ffd879;
+border-radius:16px;
+box-shadow:0 0 35px #ffd87999;
+}
 .cardbox.revealed #revealCardButton{
 display:none;
 }
@@ -383,10 +386,6 @@ put('Vov',state.players.Vov);
 put('Ari',state.players.Ari);
 if(state.pending)renderPending();else closeModal();
 if(state.pending){
-const cardRealm=document.querySelector('[data-realm="'+state.pending.card.realm+'"]');
-if(cardRealm && $('cardBox').parentElement!==cardRealm){
-cardRealm.appendChild($('cardBox'));
-}
 $('cardBox').classList.add('show');
 $('cardBox').classList.toggle('revealed',state.pending.stage!=='closed');
 $('cardTitle').textContent=state.pending.card.name+' · '+({
