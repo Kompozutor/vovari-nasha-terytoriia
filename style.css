@@ -149,8 +149,8 @@ h1{
     to bottom,
     #258cff 0%,
     #258cff 50%,
-    ffd700 50%,
-    ffd700 100%
+    #ffd700 50%,
+    #ffd700 100%
   ) !important;
   -webkit-background-clip:text !important;
   background-clip:text !important;
