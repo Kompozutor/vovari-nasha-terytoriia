@@ -116,6 +116,7 @@ button:disabled{opacity:.45}
 
 <div class="panel hidden" id="modes">
  <h2>Як обираємо страву?</h2>
+  <p id="chooserInfo"></p>
  <button class="primary" onclick="showCategories()">🍽 Обрати страву</button>
  <button onclick="randomDish()">🎲 Випадкова страва</button>
 </div>
@@ -265,13 +266,16 @@ let scores={Вов:0,Арі:0};
 let vovWins=Number(localStorage.getItem("cookingVovWins")||0);
 let ariWins=Number(localStorage.getItem("cookingAriWins")||0);
 let lastWinner=localStorage.getItem("cookingLastWinner")||"Вов";
+ let dishChooser=lastWinner;
 
 function $(id){return document.getElementById(id)}
 function hideAll(){
  ["home","modes","categories","dishes","game","result"].forEach(id=>$(id).classList.add("hidden"));
 }
 function showModes(){
- hideAll();$("modes").classList.remove("hidden");
+ hideAll();
+ $("modes").classList.remove("hidden");
+ $("chooserInfo").textContent="🍽 Наступну страву обирає: "+lastWinner;
 }
 function backToModes(){showModes()}
 function showCategories(){
@@ -303,6 +307,7 @@ function randomDish(){
 }
 let lastDishName="";
 function startGame(dish){
+ dishChooser=lastWinner;
  currentDish=dish;
  lastDishName=dish.name;
  stepIndex=0;
@@ -358,27 +363,41 @@ function nextQuestion(){
  showQuestion();
 }
 function finishGame(){
- hideAll();$("result").classList.remove("hidden");
- $("roundScore").textContent="Вов: "+scores.Вов+" балів   |   Арі: "+scores.Арі+" балів";
+ hideAll();
+ $("result").classList.remove("hidden");
+
+ $("roundScore").textContent=
+ "Вов: "+scores.Вов+" балів | Арі: "+scores.Арі+" балів";
+
  let winner="";
+
  if(scores.Вов>scores.Арі){
-  winner="Вов";vovWins++;lastWinner="Вов";
+  winner="Вов";
+  vovWins++;
+  lastWinner="Вов";
   $("victory").innerHTML="🏆 ПЕРЕМОГА ВОВА! 🏆";
   $("resultText").textContent="Чудова кулінарна робота! Вітаємо, Вов!";
+
  }else if(scores.Арі>scores.Вов){
-  winner="Арі";ariWins++;lastWinner="Арі";
+  winner="Арі";
+  ariWins++;
+  lastWinner="Арі";
   $("victory").innerHTML="🏆 ПЕРЕМОГА АРІ! 🏆";
   $("resultText").textContent="Молодець, Кохана! ❤️";
+
  }else{
+  lastWinner=dishChooser;
   $("victory").textContent="🤝 НІЧИЯ!";
-  $("resultText").textContent="Цього разу ви обоє молодці!";
+  $("resultText").textContent=
+  "Цього разу нічия! Наступну страву обирає "+dishChooser+".";
  }
- if(winner){
-  localStorage.setItem("cookingVovWins",vovWins);
-  localStorage.setItem("cookingAriWins",ariWins);
-  localStorage.setItem("cookingLastWinner",lastWinner);
-  celebrate();
- }
+
+ localStorage.setItem("cookingVovWins",vovWins);
+ localStorage.setItem("cookingAriWins",ariWins);
+ localStorage.setItem("cookingLastWinner",lastWinner);
+
+ if(winner)celebrate();
+
  updateWins();
 }
 function celebrate(){
