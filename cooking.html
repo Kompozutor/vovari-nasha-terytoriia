@@ -100,6 +100,72 @@ button:disabled{opacity:.45}
  font-weight:bold;
  padding:8px 3px;
 }
+
+.game-controls{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin:16px 0;
+}
+
+.game-controls button{
+ min-height:58px;
+ font-size:18px;
+ font-weight:bold;
+}
+
+#startButton{
+ background:linear-gradient(135deg,#2879c7,#17477f);
+ color:white;
+}
+
+#chooseButton{
+ background:linear-gradient(135deg,#ffdf58,#e6a900);
+ color:#21182a;
+}
+
+#startButton:disabled,
+#chooseButton:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+#restartButton{
+ width:100%;
+ min-height:48px;
+ background:#303b59;
+ border:1px solid #ffd34e;
+ color:#fff;
+}
+
+#questionFrame{
+ border:2px solid #ffd34e;
+ background:#202b46;
+}
+
+#question{
+ color:#ffdf58;
+ font-size:22px;
+ line-height:1.4;
+}
+
+.option{
+ min-height:48px;
+ font-size:17px;
+}
+
+.option.selected{
+ border:3px solid #ffd34e;
+ background:#245a9a;
+}
+
+@media(max-width:420px){
+ .game-controls button{
+  font-size:15px;
+  padding:12px 5px;
+ }
+}
+ 
 </style>
 </head>
 <body>
@@ -134,13 +200,34 @@ button:disabled{opacity:.45}
 </div>
 
 <div class="panel hidden" id="game">
+
  <div id="dishTitle"></div>
  <p id="progress"></p>
  <div id="turn"></div>
- <h2 id="question"></h2>
- <div id="options"></div>
- <div id="feedback"></div>
- <button class="primary hidden" id="next" onclick="nextQuestion()">Далі ➜</button>
+
+ <div class="panel" id="questionFrame">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <div id="feedback"></div>
+ </div>
+
+ <div class="game-controls">
+  <button class="primary" id="startButton"
+   onclick="startNextRound()" disabled>
+   ▶ ПОЧАТИ
+  </button>
+
+  <button class="primary" id="chooseButton"
+   onclick="confirmSelection()" disabled>
+   ✔ ВИБІР
+  </button>
+ </div>
+
+ <button id="restartButton"
+  onclick="restartGame()">
+  🔄 ПОЧАТИ ЗАНОВО
+ </button>
+
 </div>
 
 <div class="panel hidden" id="result">
