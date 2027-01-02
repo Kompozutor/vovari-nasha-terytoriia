@@ -187,15 +187,22 @@ button:disabled{opacity:.45}
  <button onclick="randomDish()">🎲 Випадкова страва</button>
 </div>
 
-<div class="panel hidden" id="categories">
+<<div class="panel hidden" id="categories">
  <h2>Оберіть категорію</h2>
+
  <div class="category-grid" id="categoryButtons"></div>
+
+ <button class="primary" onclick="confirmCategory()">✔ ВИБІР</button>
  <button onclick="backToModes()">⬅ Назад</button>
 </div>
 
-<div class="panel hidden" id="dishes">
+<<div class="panel hidden" id="dishes">
  <h2 id="categoryTitle">Оберіть страву</h2>
+
  <div id="dishList"></div>
+
+ <button class="primary" onclick="confirmDish()">✔ ВИБІР</button>
+
  <button onclick="showCategories()">⬅ Категорії</button>
 </div>
 
@@ -910,29 +917,97 @@ function showModes(){
 }
 function backToModes(){showModes()}
 function showCategories(){
- hideAll();$("categories").classList.remove("hidden");
+ hideAll();
+ $("categories").classList.remove("hidden");
  $("categoryButtons").innerHTML="";
+ selectedCategory=null;
+
  categories.forEach(cat=>{
   const b=document.createElement("button");
   b.textContent=cat;
-  b.onclick=()=>showDishes(cat);
+
+  b.onclick=()=>{
+   selectedCategory=cat;
+
+   document.querySelectorAll("#categoryButtons button").forEach(x=>{
+    x.classList.remove("selected");
+   });
+
+   b.classList.add("selected");
+  };
+
   $("categoryButtons").appendChild(b);
  });
 }
+
+function confirmCategory(){
+ if(!selectedCategory){
+  alert("Спочатку оберіть категорію!");
+  return;
+ }
+
+ selectedDish=null;
+ showDishes(selectedCategory);
+}
 function showDishes(cat){
- hideAll();$("dishes").classList.remove("hidden");
+ hideAll();
+ $("dishes").classList.remove("hidden");
  $("categoryTitle").textContent=cat;
  $("dishList").innerHTML="";
+
  dishes[cat].forEach(dish=>{
   const b=document.createElement("button");
   b.textContent="🍽 "+dish.name;
+
   b.onclick=()=>{
- selectedDish=dish;
- document.querySelectorAll("#dishList button").forEach(x=>x.classList.remove("selected"));
- b.classList.add("selected");
-};
+   selectedDish=dish;
+
+   document.querySelectorAll("#dishList button").forEach(x=>{
+    x.classList.remove("selected");
+   });
+
+   b.classList.add("selected");
+  };
+
   $("dishList").appendChild(b);
  });
+}
+
+function confirmDish(){
+ if(!selectedDish){
+  alert("Спочатку оберіть страву!");
+  return;
+ }
+
+ startGame(selectedDish);
+}
+
+function randomDish(){
+ const all=categories.flatMap(cat=>dishes[cat]);
+ const available=all.filter(d=>d.name!==lastDishName);
+ const choice=available[Math.floor(Math.random()*available.length)];
+ startGame(choice);
+}
+
+let lastDishName="";
+
+function startGame(dish){
+ dishChooser=lastWinner;
+ currentDish=dish;
+ lastDishName=dish.name;
+ stepIndex=0;
+ turn=lastWinner;
+ scores={Вов:0,Арі:0};
+
+ roundFinished=false;
+ selectedAnswer=null;
+ $("startButton").disabled=true;
+ $("chooseButton").disabled=true;
+
+ hideAll();
+ $("game").classList.remove("hidden");
+ $("dishTitle").textContent="🍽 "+dish.name;
+ showQuestion();
 }
 function randomDish(){
  const all=categories.flatMap(cat=>dishes[cat]);
@@ -963,6 +1038,9 @@ $("game").classList.remove("hidden");
 
 function showQuestion(){
  const step=currentDish.steps[stepIndex];
+
+ selectedAnswer=null;
+ $("chooseButton").disabled=true;
 
  $("progress").textContent="Етап "+(stepIndex+1)+" із "+currentDish.steps.length;
 
@@ -1083,6 +1161,23 @@ function finishGame(){
  updateWins();
  }
 function celebrate(){
+ function startNextRound(){
+ if(!roundFinished)return;
+
+ roundFinished=false;
+ $("result").classList.add("hidden");
+ showModes();
+}
+
+function restartGame(){
+ $("result").classList.add("hidden");
+
+ if(currentDish){
+  startGame(currentDish);
+ }else{
+  showModes();
+ }
+}
  const end=Date.now()+5000;
  const timer=setInterval(()=>{
   for(let i=0;i<7;i++){
