@@ -191,3 +191,11 @@ header .sub {
   color: #ffd700 !important;
   text-shadow: 0 3px 9px #000 !important;
 }
+
+header .eyebrow,
+header h1,
+header h1 span,
+header .sub {
+  color: #ffd700 !important;
+  text-shadow: 0 3px 9px #000 !important;
+}
