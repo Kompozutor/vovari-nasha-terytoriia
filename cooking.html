@@ -852,7 +852,7 @@ function startGame(dish){
  currentDish=dish;
  lastDishName=dish.name;
  stepIndex=0;
- turn="Вов";
+ turn=lastWinner;
  scores={Вов:0,Арі:0};
  hideAll();$("game").classList.remove("hidden");
  $("dishTitle").textContent="🍽 "+dish.name;
