@@ -287,8 +287,11 @@ async function loadGame(){
     gameState=data.game_state;
     render();
   }else{
-    await rpc("init");
-    await rpc("new_game",{cards:makeCards()});
+  await rpc("init");
+  if(currentUser==="vov"){
+    await rpc("new_game");
+    await rpc("deal");
+  }
   }
   channel=supabaseClient
     .channel("vovari-memory-room")
