@@ -167,3 +167,11 @@ h1{
   font-weight:600;
   text-shadow:0 2px 7px #000;
 }
+
+.counter .small:first-child{
+  color:#258cff !important;
+}
+
+.counter .small:last-child{
+  color:#ffd700 !important;
+}
