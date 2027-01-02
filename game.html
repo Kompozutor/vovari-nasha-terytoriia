@@ -85,6 +85,41 @@ button{
 @media(max-width:380px){
  body{padding:10px}.board{gap:6px}.card{border-radius:9px}
 }
+
+ #ariVictory{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle,#66204d,#160b25 75%);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .5s;
+}
+#ariVictory.show{
+  opacity:1;
+  visibility:visible;
+}
+.victory-message{
+  color:white;
+  font-size:clamp(32px,8vw,55px);
+  font-weight:bold;
+  text-align:center;
+  text-shadow:0 0 20px #ff4b9a;
+  padding:20px;
+  animation:ariGlow 1.5s infinite alternate;
+}
+.victory-message div{
+  font-size:clamp(20px,5vw,30px);
+  margin-top:25px;
+}
+@keyframes ariGlow{
+  from{transform:scale(1)}
+  to{transform:scale(1.06)}
+}
+ 
 </style>
 </head>
 <body>
@@ -146,6 +181,24 @@ let channel = null;
 let busy = false;
 let resolveTimer = null;
 
+ let ariVictoryTimer = null;
+let ariVictoryShown = false;
+
+function showAriVictory(){
+  if(ariVictoryShown)return;
+  ariVictoryShown=true;
+
+  const overlay=document.getElementById("ariVictory");
+  if(!overlay)return;
+
+  overlay.classList.add("show");
+
+  clearTimeout(ariVictoryTimer);
+  ariVictoryTimer=setTimeout(()=>{
+    overlay.classList.remove("show");
+  },5000);
+}
+
 const symbols = ["🏡","🐕","🐈","💍","💐","💑","🎁","💦"];
 
 function makeCards(){
@@ -201,6 +254,10 @@ document.getElementById("result").textContent=
   vovScore>ariScore?"🏆 ПЕРЕМОГА ВОВА! 💙":
   ariScore>vovScore?"🏆 ПЕРЕМОГА АРІ! ❤️":
   "💙 ВОВАРІ! ❤️ НІЧИЯ!";
+
+   if(ariScore>vovScore){
+  showAriVictory();
+   }
 }else{
   document.getElementById("result").textContent="";
   status.textContent=
@@ -320,5 +377,11 @@ loadGame().catch(e=>{
   console.error(e);
 });
 </script>
+ <div id="ariVictory">
+  <div class="victory-message">
+    ❤️ Вітаю, кохана! ❤️
+    <div>Ти моя переможниця!</div>
+  </div>
+ </div>
 </body>
 </html>
