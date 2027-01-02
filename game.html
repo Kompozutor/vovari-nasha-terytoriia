@@ -244,11 +244,12 @@ async function flipCard(index){
 }
 
 async function newGame(){
-  if(currentUser!=="vov"&&currentUser!=="ari")return;
+  if(currentUser!=="vov")return;
   if(!confirm("Почати нову гру?"))return;
 
   try{
-    await rpc("new_game",{cards:makeCards()});
+    await rpc("new_game");
+    await rpc("deal");
   }catch(e){
     alert(e.message);
   }
