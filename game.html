@@ -280,8 +280,10 @@ async function loadGame(){
     render();
   }else{
     await rpc("init",{cards:makeCards()});
+    if(!gameState?.cards?.length){
+      throw new Error("Гру не вдалося ініціалізувати: картки не створені.");
+    }
   }
-
   channel=supabaseClient
     .channel("vovari-memory-room")
     .on("postgres_changes",{
