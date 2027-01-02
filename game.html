@@ -263,6 +263,7 @@ async function newGame(){
 }
 
 async function loadGame(){
+ document.getElementById("status").textContent="Перевірка входу...";
   const {data:{user},error}=await supabaseClient.auth.getUser();
   if(error)throw error;
   if(!user)throw new Error("Увійди у свій акаунт на сайті.");
