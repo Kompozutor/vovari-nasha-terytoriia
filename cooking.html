@@ -858,46 +858,70 @@ function startGame(dish){
  $("dishTitle").textContent="🍽 "+dish.name;
  showQuestion();
 }
+
+
+
 function showQuestion(){
  const step=currentDish.steps[stepIndex];
+
  $("progress").textContent="Етап "+(stepIndex+1)+" із "+currentDish.steps.length;
+
  $("turn").innerHTML=turn==="Вов"
- ? '<span class="blue">Хід Вова</span>'
- : '<span class="yellow">Хід Арі</span>';
+  ? '<span class="blue">Хід Вова</span>'
+  : '<span class="yellow">Хід Арі</span>';
+
  $("question").textContent=step[0];
  $("options").innerHTML="";
  $("feedback").textContent="";
  $("next").classList.add("hidden");
 
- let correct=step[1];
- let wrong=[step[2],step[3],step[4]];
- let choices=[correct,...wrong].sort(()=>Math.random()-.5);
+ const correctIndex=step[5];
+ const choices=step.slice(1,5).map((text,index)=>({
+  text,
+  index
+ }));
 
- choices.forEach(choice=>{
+ choices.sort(()=>Math.random()-.5);
+
+ choices.forEach(item=>{
   const b=document.createElement("button");
   b.className="option";
-  b.textContent=choice;
+  b.textContent=item.text;
+
   b.onclick=()=>{
-   if($("next").classList.contains("hidden")===false)return;
-   const right=choice===correct;
-   document.querySelectorAll(".option").forEach(btn=>btn.disabled=true);
-   if(right){
+   if(b.disabled || !$("next").classList.contains("hidden"))return;
+
+   if(item.index===correctIndex){
     b.classList.add("correct");
     scores[turn]++;
+
     $("feedback").textContent="✅ Правильно! +1 бал";
+
+    document.querySelectorAll(".option").forEach(btn=>{
+     btn.disabled=true;
+    });
+
+    $("next").classList.remove("hidden");
    }else{
     b.classList.add("wrong");
-    $("feedback").textContent="❌ Неправильно! Хід переходить супернику.";
-    document.querySelectorAll(".option").forEach(btn=>{
-     if(btn.textContent===correct)btn.classList.add("correct");
-    });
+    b.disabled=true;
+
+    $("feedback").textContent="❌ Неправильно! Тепер відповідає суперник.";
+
+    turn=turn==="Вов"?"Арі":"Вов";
+
+    $("turn").innerHTML=turn==="Вов"
+     ? '<span class="blue">Хід Вова</span>'
+     : '<span class="yellow">Хід Арі</span>';
    }
-   turn=turn==="Вов"?"Арі":"Вов";
-   $("next").classList.remove("hidden");
   };
+
   $("options").appendChild(b);
  });
 }
+
+
+
 function nextQuestion(){
  stepIndex++;
  if(stepIndex>=currentDish.steps.length){finishGame();return}
