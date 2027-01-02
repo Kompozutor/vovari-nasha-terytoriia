@@ -894,6 +894,10 @@ let vovWins=Number(localStorage.getItem("cookingVovWins")||0);
 let ariWins=Number(localStorage.getItem("cookingAriWins")||0);
 let lastWinner=localStorage.getItem("cookingLastWinner")||"Вов";
  let dishChooser=lastWinner;
+ let selectedAnswer=null;
+let selectedCategory=null;
+let selectedDish=null;
+let roundFinished=false;
 
 function $(id){return document.getElementById(id)}
 function hideAll(){
@@ -922,7 +926,11 @@ function showDishes(cat){
  dishes[cat].forEach(dish=>{
   const b=document.createElement("button");
   b.textContent="🍽 "+dish.name;
-  b.onclick=()=>startGame(dish);
+  b.onclick=()=>{
+ selectedDish=dish;
+ document.querySelectorAll("#dishList button").forEach(x=>x.classList.remove("selected"));
+ b.classList.add("selected");
+};
   $("dishList").appendChild(b);
  });
 }
@@ -940,7 +948,13 @@ function startGame(dish){
  stepIndex=0;
  turn=lastWinner;
  scores={Вов:0,Арі:0};
- hideAll();$("game").classList.remove("hidden");
+roundFinished=false;
+selectedAnswer=null;
+$("startButton").disabled=true;
+$("chooseButton").disabled=true;
+
+hideAll();
+$("game").classList.remove("hidden");
  $("dishTitle").textContent="🍽 "+dish.name;
  showQuestion();
 }
@@ -959,7 +973,6 @@ function showQuestion(){
  $("question").textContent=step[0];
  $("options").innerHTML="";
  $("feedback").textContent="";
- $("next").classList.add("hidden");
 
  const correctIndex=step[5];
  const choices=step.slice(1,5).map((text,index)=>({
@@ -972,41 +985,56 @@ function showQuestion(){
  choices.forEach(item=>{
   const b=document.createElement("button");
   b.className="option";
-  b.textContent=item.text;
+b.dataset.answerIndex=item.index;
+b.textContent=item.text;
 
   b.onclick=()=>{
-   if(b.disabled || !$("next").classList.contains("hidden"))return;
+ document.querySelectorAll(".option").forEach(btn=>{
+  btn.classList.remove("selected");
+ });
 
-   if(item.index===correctIndex){
-    b.classList.add("correct");
-    scores[turn]++;
-
-    $("feedback").textContent="✅ Правильно! +1 бал";
-
-    document.querySelectorAll(".option").forEach(btn=>{
-     btn.disabled=true;
-    });
-
-    $("next").classList.remove("hidden");
-   }else{
-    b.classList.add("wrong");
-    b.disabled=true;
-
-    $("feedback").textContent="❌ Неправильно! Тепер відповідає суперник.";
-
-    turn=turn==="Вов"?"Арі":"Вов";
-
-    $("turn").innerHTML=turn==="Вов"
-     ? '<span class="blue">Хід Вова</span>'
-     : '<span class="yellow">Хід Арі</span>';
-   }
-  };
+ b.classList.add("selected");
+ selectedAnswer=item.index;
+   $("chooseButton").disabled=false;
+};
 
   $("options").appendChild(b);
  });
 }
 
+function confirmSelection(){
+ if(selectedAnswer===null)return;
 
+ const step=currentDish.steps[stepIndex];
+ const correctIndex=step[5];
+
+ if(selectedAnswer===correctIndex){
+  scores[turn]++;
+  $("feedback").textContent="✅ Правильно! +1 бал";
+  document.querySelectorAll(".option").forEach(btn=>{
+   if(Number(btn.dataset.answerIndex)===correctIndex){
+    btn.classList.add("correct");
+   }
+  });
+  $("chooseButton").disabled=true;
+  selectedAnswer=null;
+  setTimeout(nextQuestion,1200);
+ }else{
+  $("feedback").textContent="❌ Не вгадали! Тепер хід суперника.";
+  turn=turn==="Вов"?"Арі":"Вов";
+  selectedAnswer=null;
+
+  document.querySelectorAll(".option").forEach(btn=>{
+   btn.classList.remove("selected");
+  });
+
+  $("turn").innerHTML=turn==="Вов"
+   ? '<span class="blue">Хід Вова</span>'
+   : '<span class="yellow">Хід Арі</span>';
+
+  $("chooseButton").disabled=true;
+ }
+   }
 
 function nextQuestion(){
  stepIndex++;
@@ -1014,11 +1042,16 @@ function nextQuestion(){
  showQuestion();
 }
 function finishGame(){
- hideAll();
+ roundFinished=true;
+ selectedAnswer=null;
+
+ $("startButton").disabled=false;
+ $("chooseButton").disabled=true;
+
  $("result").classList.remove("hidden");
 
  $("roundScore").textContent=
- "Вов: "+scores.Вов+" балів | Арі: "+scores.Арі+" балів";
+  "Вов: "+scores.Вов+" балів | Арі: "+scores.Арі+" балів";
 
  let winner="";
 
@@ -1026,21 +1059,19 @@ function finishGame(){
   winner="Вов";
   vovWins++;
   lastWinner="Вов";
-  $("victory").innerHTML="🏆 ПЕРЕМОГА ВОВА! 🏆";
-  $("resultText").textContent="Чудова кулінарна робота! Вітаємо, Вов!";
-
+  $("victory").textContent="🏆 ПЕРЕМОГА ВОВА!";
+  $("resultText").textContent="Молодець, Вов!";
  }else if(scores.Арі>scores.Вов){
   winner="Арі";
   ariWins++;
   lastWinner="Арі";
-  $("victory").innerHTML="🏆 ПЕРЕМОГА АРІ! 🏆";
-  $("resultText").textContent="Молодець, Кохана! ❤️";
-
+  $("victory").textContent="🏆 ПЕРЕМОГА АРІ!";
+  $("resultText").textContent="Молодець, кохана! ❤️";
  }else{
   lastWinner=dishChooser;
   $("victory").textContent="🤝 НІЧИЯ!";
   $("resultText").textContent=
-  "Цього разу нічия! Наступну страву обирає "+dishChooser+".";
+   "ВОВАРІ — ПЕРЕМОГА КОХАННЯ! Разом ви непереможні! ❤️";
  }
 
  localStorage.setItem("cookingVovWins",vovWins);
@@ -1050,7 +1081,7 @@ function finishGame(){
  if(winner)celebrate();
 
  updateWins();
-}
+ }
 function celebrate(){
  const end=Date.now()+5000;
  const timer=setInterval(()=>{
